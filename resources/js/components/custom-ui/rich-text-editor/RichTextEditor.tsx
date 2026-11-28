@@ -2,41 +2,57 @@
 
 import Color from '@tiptap/extension-color';
 import Highlight from '@tiptap/extension-highlight';
+import Link from '@tiptap/extension-link';
 import Placeholder from '@tiptap/extension-placeholder';
+import Subscript from '@tiptap/extension-subscript';
+import Superscript from '@tiptap/extension-superscript';
+import { Table, TableCell, TableHeader } from '@tiptap/extension-table';
 import TextAlign from '@tiptap/extension-text-align';
-import { TextStyle } from '@tiptap/extension-text-style';
-import Underline from '@tiptap/extension-underline';
+import { FontFamily, FontSize, TextStyle } from '@tiptap/extension-text-style';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import '../../../../css/tiptap.css';
-import { ImageExtension } from './extension/Image-extension';
-import { MenuBar } from './MenuBar';
+import { ImageExtension } from './extensions/ImageExtension';
+import { ResizableTableColumn } from './extensions/ResizableTableColumn';
+import { ResizableTableRow } from './extensions/ResizableTableRow';
+import { MenuBar } from './toolbar/MenuBar';
+import { TableBubbleMenu } from './toolbar/TableBubbleMenu';
+import type { RichTextEditorProps } from './types';
+import { cleanWordPastedHtml } from './utils';
 
-interface RichTextEditorProps {
-    value: string;
-    onChange: (value: string) => void;
-    placeholder?: string;
-    readOnly?: boolean;
-}
+import './rich-text-editor.css';
 
 export function RichTextEditor({
     value,
     onChange,
     placeholder = 'Escribe aquí...',
     readOnly = false,
+    uploadImage,
 }: RichTextEditorProps) {
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const isUpdatingRef = useRef(false);
+    // Contenido inicial capturado una sola vez (TipTap solo lo usa al crear el editor).
+    const [initialContent] = useState(() => value);
 
-    const editor = useEditor({
-        editable: !readOnly,
-        extensions: [
-            StarterKit,
-            Underline,
+    // Las extensiones se memoizan para que TipTap no reconstruya plugins/estado
+    // en cada render (comparación por referencia en `setOptions`).
+    const extensions = useMemo(
+        () => [
+            StarterKit.configure({
+                heading: {
+                    levels: [1, 2, 3, 4],
+                },
+            }),
+            Link.configure({
+                openOnClick: false,
+            }),
+            Subscript,
+            Superscript,
             TextStyle,
             Color,
+            FontFamily,
+            FontSize,
             Highlight.configure({
                 multicolor: true, // Permite usar cualquier color en el resaltador
             }),
@@ -44,14 +60,38 @@ export function RichTextEditor({
                 allowBase64: true,
             }),
             TextAlign.configure({
-                types: ['heading', 'paragraph'],
+                types: ['heading', 'paragraph', 'tableCell', 'tableHeader'],
             }),
+            Table.configure({
+                resizable: false,
+                cellMinWidth: 40,
+            }),
+            ResizableTableRow,
+            ResizableTableColumn,
+            TableHeader,
+            TableCell,
             Placeholder.configure({
                 placeholder,
             }),
         ],
-        content: value || '',
+        [placeholder],
+    );
 
+    const editorProps = useMemo(
+        () => ({
+            transformPastedHTML: cleanWordPastedHtml,
+            attributes: {
+                class: 'focus:outline-none min-h-[150px] p-3 overflow-y-auto',
+                spellcheck: 'false',
+            },
+        }),
+        [],
+    );
+
+    const editor = useEditor({
+        editable: !readOnly,
+        extensions,
+        content: initialContent,
         onUpdate: ({ editor }) => {
             if (isUpdatingRef.current) return;
 
@@ -64,13 +104,7 @@ export function RichTextEditor({
                 onChange(cleanHtml);
             }, 300);
         },
-
-        editorProps: {
-            attributes: {
-                class: 'focus:outline-none min-h-[150px] p-3 overflow-y-auto',
-                spellcheck: 'false',
-            },
-        },
+        editorProps,
     });
 
     // Sincronización bidireccional limpia (External Value -> TipTap)
@@ -100,7 +134,7 @@ export function RichTextEditor({
         };
     }, []);
 
-    // Actualización dinámicas del modo editable/readOnly
+    // Actualización dinámica del modo editable/readOnly
     useEffect(() => {
         if (editor && editor.isEditable !== !readOnly) {
             editor.setEditable(!readOnly);
@@ -109,13 +143,14 @@ export function RichTextEditor({
 
     return (
         <div className="rounded-xl border border-input bg-background transition-colors focus-within:ring-1 focus-within:ring-ring">
-            <MenuBar editor={editor} />
+            <MenuBar editor={editor} uploadImage={uploadImage} />
             <div className="px-2 pb-2">
                 <EditorContent
                     editor={editor}
                     className="rich-editor not-prose prose-sm max-w-none"
                 />
             </div>
+            {editor && <TableBubbleMenu editor={editor} />}
         </div>
     );
 }
