@@ -8,7 +8,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { formatDate } from '@/lib/helpers/formatDate';
 import { Seo } from '@/types/seo/Seo';
 
-const CLIENT_URL = (import.meta.env.VITE_APP_URL_CLIENT as string | undefined) ?? '';
+const CLIENT_URL = (import.meta.env.VITE_FRONTEND_URL as string | undefined) ?? '';
 
 // Toma solo el path de la canonical y lo pega al dominio del ambiente actual
 const buildClientUrl = (canonical?: string | null): string => {
