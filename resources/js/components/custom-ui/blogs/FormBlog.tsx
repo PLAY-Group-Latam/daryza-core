@@ -17,6 +17,7 @@ import { router } from '@inertiajs/react';
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { DatePicker } from '../DatePicker';
+import { format } from 'date-fns';
 import { MultiSelect } from '../MultiSelect';
 import { RichTextEditor } from '../rich-text-editor';
 import { SeoMetadataFields } from '../seo/SeoMetadataFields';
@@ -125,36 +126,32 @@ export default function BlogForm({ categories, blog }: BlogFormProps) {
     const titleValue = watch('title');
 
     const onSubmit = async (data: BlogFormValues) => {
-        setShowSubmitHelp(false);
-        const isEdit = !!blog;
-        const action = isEdit
-            ? blogs.items.update(blog.id).url
-            : blogs.items.store().url;
-        const payload: BlogFormValues = {
-            ...data,
-            metadata: {
-                ...data.metadata,
-                noindex: false,
-                nofollow: false,
-            },
-        };
+    setShowSubmitHelp(false);
+    const isEdit = !!blog;
+    const action = isEdit
+        ? blogs.items.update(blog.id).url
+        : blogs.items.store().url;
 
-        await new Promise<void>((resolve) => {
-            if (isEdit) {
-                router.put(action, payload, {
-                    preserveScroll: true,
-                    forceFormData: true,
-                    onFinish: () => resolve(),
-                });
-            } else {
-                router.post(action, payload, {
-                    preserveScroll: true,
-                    forceFormData: true,
-                    onFinish: () => resolve(),
-                });
-            }
-        });
+    const payload = {
+        ...data,
+        publication_date: format(data.publication_date, 'yyyy-MM-dd'),
+        metadata: {
+            ...data.metadata,
+            noindex: false,
+            nofollow: false,
+        },
+        // Spoofing: Laravel lo trata como PUT, pero viaja como POST
+        ...(isEdit ? { _method: 'put' } : {}),
     };
+
+    await new Promise<void>((resolve) => {
+        router.post(action, payload, {
+            preserveScroll: true,
+            forceFormData: true,
+            onFinish: () => resolve(),
+        });
+    });
+};
 
     const onError = (errors: FieldErrors<BlogFormValues>) => {
         void errors;
@@ -370,12 +367,12 @@ export default function BlogForm({ categories, blog }: BlogFormProps) {
                                 control={control}
                                 render={({ field }) => (
                                     <div className="flex flex-col gap-2">
-                                        {/* <Label>Imagen principal</Label>
+                                        <Label>Banner principal</Label>
                                         <Upload
                                             value={field.value}
                                             onFileChange={field.onChange}
                                             previewClassName="w-full h-36"
-                                        /> */}
+                                        />
                                         {errors.image && (
                                             <p className="text-sm text-red-500">
                                                 Imagen inválida
