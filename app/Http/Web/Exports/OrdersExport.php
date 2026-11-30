@@ -50,6 +50,7 @@ class OrdersExport implements FromCollection, WithHeadings, ShouldAutoSize, With
             $customerName    = trim((string) $order->customer_first_name . ' ' . (string) $order->customer_last_name);
             $paymentMethod   = $this->mapPaymentMethodForExport((string) $order->payment_method_type, $latestPayment?->toArray() ?? []);
             $paymentStatus   = $this->resolvePaymentStatus($order, $latestPayment?->status);
+            $orderStatus     = $this->resolveOrderStatus($order->state);
             $shippingAddress = $this->buildShippingAddress($order);
 
             foreach ($order->items as $item) {
@@ -74,6 +75,7 @@ class OrdersExport implements FromCollection, WithHeadings, ShouldAutoSize, With
                     (string) $order->district_name,
                     $paymentMethod,
                     $paymentStatus,
+                    $orderStatus,
                     $item->variant_sku ?? '',
                     $item->variant?->sku_supplier ?? '',
                     $productName,
@@ -128,6 +130,7 @@ class OrdersExport implements FromCollection, WithHeadings, ShouldAutoSize, With
             'provincia',
             'distrito',
             'metodo_pago',
+            'estado_de_pago',
             'estado_de_pedido',
             'sku_daryza',
             'sku_proveedor',
@@ -225,9 +228,25 @@ class OrdersExport implements FromCollection, WithHeadings, ShouldAutoSize, With
         return implode(', ', $segments);
     }
 
+    private function resolveOrderStatus(?string $state): string
+    {
+        return match ($state) {
+            'pending_payment' => 'Pendiente de pago',
+            'payment_received' => 'Pago recibido',
+            'payment_failed' => 'Pago no exitoso',
+            'preparing' => 'En preparación',
+            'in_delivery' => 'En envío',
+            'delivered' => 'Entregado',
+            'delivery_failed' => 'Entrega fallida',
+            'cancelled' => 'Cancelado',
+            'refunded' => 'Reembolsado',
+            default => (string) $state,
+        };
+    }
+
     private function resolvePaymentStatus(Order $order, ?string $paymentStatus): string
     {
-        if (in_array($order->state, ['payment_received', 'in_preparation', 'in_delivery', 'delivered'], true)) {
+        if (in_array($order->state, ['payment_received', 'preparing', 'in_delivery', 'delivered'], true)) {
             return 'Aprobado';
         }
 
@@ -292,15 +311,4 @@ class OrdersExport implements FromCollection, WithHeadings, ShouldAutoSize, With
         return 'Tarjeta de Crédito/Débito';
     }
 
-    private function mapPaymentStatusLabel(string $status): string
-    {
-        return match ($status) {
-            'approved' => 'Aprobado',
-            'rejected' => 'Rechazado',
-            'failed' => 'Fallido',
-            'pending' => 'Pendiente',
-            'refunded' => 'Reembolsado',
-            default => $status,
-        };
-    }
 }
