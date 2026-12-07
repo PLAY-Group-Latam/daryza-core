@@ -4,6 +4,7 @@ namespace App\Http\Web\Requests\Content;
 
 use Illuminate\Foundation\Http\FormRequest;
 use App\Rules\Web\Content\ContentRule;
+use App\Rules\Security\SafeUrlsInArray;
 
 class ContentRequest extends FormRequest
 {
@@ -16,7 +17,11 @@ class ContentRequest extends FormRequest
     {
         return [
          
+<<<<<<< Updated upstream
             'content' => ['required', 'array', new ContentRule($this->route('type'))],
+=======
+            'content' => ['required', 'array', new ContentRule, new SafeUrlsInArray],
+>>>>>>> Stashed changes
         ];
     }
 

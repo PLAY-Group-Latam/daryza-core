@@ -2,6 +2,7 @@
 
 namespace App\Models\Content;
 
+use App\Casts\SafeHtmlJson;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,7 +19,7 @@ class SectionContent extends Model
     ];
 
     protected $casts = [
-        'content' => 'array', 
+        'content' => SafeHtmlJson::class,
     ];
 
    

@@ -2,6 +2,7 @@
 
 namespace App\Models\Products;
 
+use App\Casts\SafeHtml;
 use App\Models\Metadata;
 use Illuminate\Database\Eloquent\Model;
 use App\Http\Api\Traits\HasSeo;
@@ -32,6 +33,7 @@ class Product extends Model
     protected $casts = [
         'is_active' => 'boolean',
         'is_home' => 'boolean', // ✅ Agregado aquí
+        'description' => SafeHtml::class,
     ];
 
     /**

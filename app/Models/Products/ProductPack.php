@@ -2,6 +2,7 @@
 
 namespace App\Models\Products;
 
+use App\Casts\SafeHtml;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -33,6 +34,7 @@ class ProductPack extends Model
     ];
 
     protected $casts = [
+        'description' => SafeHtml::class,
         'price' => 'decimal:2',
         'promo_price' => 'decimal:2',
         'is_active' => 'boolean',

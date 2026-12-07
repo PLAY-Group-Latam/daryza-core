@@ -2,6 +2,7 @@
 
 namespace App\Models\Blogs;
 
+use App\Casts\SafeHtml;
 use App\Models\Metadata;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -28,6 +29,10 @@ class Blog extends Model
     'author',
     'miniature',
     'publication_date',
+  ];
+
+  protected $casts = [
+    'content' => SafeHtml::class,
   ];
 
   protected $appends = ['legacy_path'];

@@ -1,11 +1,10 @@
+import { maxKBForFile } from './limits';
 import type {
     ImageFileReport,
     ImageFormat,
     ImageIssue,
     ImageSpec,
-    ImageVariantName,
 } from './types';
-import { maxKBForFile } from './limits';
 
 const MIME_BY_FORMAT: Record<ImageFormat, string> = {
     jpg: 'image/jpeg',
@@ -15,8 +14,6 @@ const MIME_BY_FORMAT: Record<ImageFormat, string> = {
     svg: 'image/svg+xml',
     gif: 'image/gif',
 };
-
-const DEFAULT_RATIO_TOLERANCE = 0.15;
 
 export function formatKB(kb: number): string {
     return kb >= 1024
@@ -39,7 +36,8 @@ export function specAccept(spec: ImageSpec): string {
 
 function isFormatAllowed(file: File, spec: ImageSpec): boolean {
     const ext = file.name.split('.').pop()?.toLowerCase() as
-        ImageFormat | undefined;
+        | ImageFormat
+        | undefined;
     const mimes = specAccept(spec).split(',');
     return mimes.includes(file.type) || (!!ext && spec.formats.includes(ext));
 }
@@ -75,8 +73,6 @@ export function ratioLabel(width: number, height: number): string {
     return `${r.toFixed(2)}:1`;
 }
 
-const px = (w: number, h: number) => `${Math.round(w)}×${Math.round(h)} px`;
-
 /**
  * Analiza un archivo contra una spec. Política:
  *  - formato no permitido o peso > máximo del tipo de archivo (limits.ts)  → `error` (bloquea; igual que el backend)
@@ -85,7 +81,6 @@ const px = (w: number, h: number) => `${Math.round(w)}×${Math.round(h)} px`;
 export async function inspectImageFile(
     file: File,
     spec: ImageSpec,
-    _variant: ImageVariantName = 'default',
 ): Promise<ImageFileReport> {
     const issues: ImageIssue[] = [];
     const sizeKB = file.size / 1024;

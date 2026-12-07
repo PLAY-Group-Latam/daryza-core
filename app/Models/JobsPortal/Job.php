@@ -2,6 +2,7 @@
 
 namespace App\Models\JobsPortal;
 
+use App\Casts\SafeHtmlJson;
 use App\Enums\JobModality;
 use App\Models\Metadata;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -37,8 +38,8 @@ class Job extends Model
     ];
 
     protected $casts = [
-        'requirements' => 'array',
-        'benefits' => 'array',
+        'requirements' => SafeHtmlJson::class,
+        'benefits' => SafeHtmlJson::class,
         'modality' => JobModality::class,
         'vacancies' => 'integer',
         'is_active' => 'boolean',
