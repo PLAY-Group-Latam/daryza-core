@@ -2,26 +2,22 @@
 
 namespace App\Http\Web\Requests\Content;
 
-use Illuminate\Foundation\Http\FormRequest;
-use App\Rules\Web\Content\ContentRule;
 use App\Rules\Security\SafeUrlsInArray;
+use App\Rules\Web\Content\ContentRule;
+use Illuminate\Foundation\Http\FormRequest;
 
 class ContentRequest extends FormRequest
 {
-    public function authorize(): bool 
-    { 
-        return true; 
+    public function authorize(): bool
+    {
+        return true;
     }
 
     public function rules(): array
     {
         return [
-         
-<<<<<<< Updated upstream
-            'content' => ['required', 'array', new ContentRule($this->route('type'))],
-=======
-            'content' => ['required', 'array', new ContentRule, new SafeUrlsInArray],
->>>>>>> Stashed changes
+
+            'content' => ['required', 'array', new ContentRule($this->route('type')), new SafeUrlsInArray],
         ];
     }
 

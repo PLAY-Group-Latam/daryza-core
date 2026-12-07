@@ -7,7 +7,7 @@ use App\Http\Web\Requests\Settings\ProfileUpdateRequest;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -41,23 +41,13 @@ class ProfileController extends Controller
     }
 
     /**
-     * Delete the user's account.
+     * REQ-02 IAM-07 / IAM-08: un admin no puede desactivarse (ni borrarse) a sí mismo;
+     * otro admin lo hace desde la gestión de usuarios.
      */
     public function destroy(Request $request): RedirectResponse
     {
-        $request->validate([
-            'password' => ['required', 'current_password'],
+        throw ValidationException::withMessages([
+            'password' => 'No puedes desactivar tu propia cuenta. Pide a otro administrador que lo haga.',
         ]);
-
-        $user = $request->user();
-
-        Auth::logout();
-
-        $user->delete();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect('/');
     }
 }

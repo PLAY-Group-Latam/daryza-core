@@ -66,7 +66,7 @@ it('mantiene CSRF activo en el grupo web sin excepciones', function () {
 
 // A-06 · Subida maliciosa
 it('rechaza un CV svg con script o un php renombrado', function (UploadedFile $file) {
-    $this->postJson('/api/v1/jobs/items', [
+    $this->withHeader('X-Turnstile-Token', 'test-token')->postJson('/api/v1/jobs/items', [
         'firstName' => 'Ana', 'lastName' => 'Prueba', 'email' => 'ana@example.com', 'phone' => '999999999',
         'area' => 'Ventas', 'position' => 'Asesor', 'location' => 'Lima', 'employmentStatus' => 'Disponible',
         'acceptedPolicy' => true, 'cv' => $file,

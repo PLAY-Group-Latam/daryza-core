@@ -42,6 +42,11 @@ x-app: &app
     DB_PORT: '5432'
     CACHE_STORE: redis
     SESSION_DRIVER: redis
+    # REQ-02 IAM-06: sesión de 30 min de inactividad, cookie solo por HTTPS, sin compartir con la web
+    SESSION_LIFETIME: '30'
+    SESSION_SECURE_COOKIE: 'true'
+    SESSION_HTTP_ONLY: 'true'
+    SESSION_SAME_SITE: lax
     QUEUE_CONNECTION: redis
     REDIS_HOST: redis
     REDIS_PORT: '6379'

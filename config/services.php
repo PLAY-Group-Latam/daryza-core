@@ -38,6 +38,12 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
     ],
 
+    // REQ-02 IAM-04 / IAM-11: Cloudflare Turnstile. La clave secreta solo existe en el servidor.
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+    ],
+
     'gcs' => [
         'project_id' => env('GCS_PROJECT_ID'),
         'bucket' => env('GCS_BUCKET'),

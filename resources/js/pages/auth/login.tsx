@@ -1,21 +1,25 @@
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/auth-layout';
 import { store } from '@/routes/login';
+import TurnstileWidget, { type TurnstileHandle } from '@/components/turnstile-widget';
 import { Form, Head } from '@inertiajs/react';
-import { useState } from 'react'; // Importar useState
+import { useRef, useState } from 'react'; // Importar useState
 import { Eye, EyeOff } from 'lucide-react'; // Importar iconos
 
 interface LoginProps {
     status?: string;
+    turnstileSiteKey?: string | null;
 }
 
-export default function Login({ status }: LoginProps) {
+export default function Login({ status, turnstileSiteKey }: LoginProps) {
     const [showPassword, setShowPassword] = useState(false); // Estado para el ojo
+    // REQ-02 IAM-04: Turnstile. El token es de un solo uso: se renueva tras cada intento fallido.
+    const turnstileRef = useRef<TurnstileHandle>(null);
+    const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
 
     return (
         <AuthLayout
@@ -28,6 +32,7 @@ export default function Login({ status }: LoginProps) {
                 method={store().method}
                 action={store().url}
                 resetOnSuccess={['password']}
+                onError={() => turnstileRef.current?.reset()}
                 className="flex flex-col gap-6"
             >
                 {({ processing, errors }) => (
@@ -76,20 +81,18 @@ export default function Login({ status }: LoginProps) {
                                 <InputError message={errors.password} />
                             </div>
 
-                            <div className="flex items-center space-x-3">
-                                <Checkbox
-                                    id="remember"
-                                    name="remember"
-                                    tabIndex={3}
-                                />
-                                <Label htmlFor="remember">Recuérdame</Label>
-                            </div>
+                            {/* REQ-02: sin "Recuérdame" (fuera de alcance; cada sesión pasa por MFA). */}
+                            <TurnstileWidget
+                                ref={turnstileRef}
+                                siteKey={turnstileSiteKey}
+                                onToken={setTurnstileToken}
+                            />
 
                             <Button
                                 type="submit"
                                 className="mt-4 w-full"
                                 tabIndex={4}
-                                disabled={processing}
+                                disabled={processing || (!!turnstileSiteKey && !turnstileToken)}
                                 data-test="login-button"
                             >
                                 {processing && <Spinner />}

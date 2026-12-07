@@ -2,14 +2,13 @@
 
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/helpers/formatDate';
-import users from '@/routes/users';
 import { User } from '@/types/user';
 import { router } from '@inertiajs/react';
 import { ColumnDef } from '@tanstack/react-table';
-import { Edit, Trash } from 'lucide-react';
-import { ConfirmDeleteAlert } from '../ConfirmDeleteAlert';
+import { Edit, UserCheck, UserX } from 'lucide-react';
 import { DataTable } from '../tables/DataTable';
 import { CreateOrUpdateUserModal } from './CreateOrUpdateUserModal';
+import { ToggleUserStatusDialog } from './ToggleUserStatusDialog';
 
 interface TableListProps {
     data: Paginated<User>;
@@ -26,6 +25,16 @@ export const columns: ColumnDef<User>[] = [
     { 
         accessorKey: 'email', 
         header: 'Email' 
+    },
+    {
+        accessorKey: 'is_active',
+        header: 'Estado',
+        cell: ({ row }) =>
+            row.original.is_active === false ? (
+                <span className="text-sm font-medium text-red-700">Inactivo</span>
+            ) : (
+                <span className="text-sm font-medium text-green-700">Activo</span>
+            ),
     },
     {
         accessorKey: 'created_at',
@@ -63,19 +72,25 @@ export const columns: ColumnDef<User>[] = [
                         }
                     />
 
-                    <ConfirmDeleteAlert
-                        resourceId={user.id}
-                        resourceName={user.name}
-                        routes={users}
+                    <ToggleUserStatusDialog
+                        userId={user.id}
+                        userName={user.name}
+                        isActive={user.is_active !== false}
                         trigger={
-                            <Button
-                                variant="destructive"
-                                size="icon"
-                                title="Eliminar Usuario"
-                                className="bg-red-700!"
-                            >
-                                <Trash />
-                            </Button>
+                            user.is_active === false ? (
+                                <Button variant="outline" size="icon" title="Reactivar usuario">
+                                    <UserCheck />
+                                </Button>
+                            ) : (
+                                <Button
+                                    variant="destructive"
+                                    size="icon"
+                                    title="Desactivar usuario"
+                                    className="bg-red-700!"
+                                >
+                                    <UserX />
+                                </Button>
+                            )
                         }
                     />
                 </div>

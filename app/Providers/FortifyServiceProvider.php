@@ -3,15 +3,28 @@
 namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
+use App\Actions\Fortify\EnsureTurnstileIsValid;
+use App\Actions\Fortify\LoginRateLimiter;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Http\Web\Responses\GenericPasswordResetLinkResponse;
+use App\Models\User;
+use App\Support\Security\Turnstile;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
+use Laravel\Fortify\Actions\AttemptToAuthenticate;
+use Laravel\Fortify\Actions\CanonicalizeUsername;
+use Laravel\Fortify\Actions\EnsureLoginIsNotThrottled;
+use Laravel\Fortify\Actions\PrepareAuthenticatedSession;
+use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
+use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
+use Laravel\Fortify\LoginRateLimiter as FortifyLoginRateLimiter;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -20,7 +33,12 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // REQ-02 IAM-04: bloqueo de 15 minutos tras 5 intentos fallidos (email + IP).
+        $this->app->singleton(FortifyLoginRateLimiter::class, LoginRateLimiter::class);
+
+        // REQ-02 IAM-04: "olvidé mi contraseña" responde siempre igual.
+        $this->app->singleton(FailedPasswordResetLinkRequestResponse::class, GenericPasswordResetLinkResponse::class);
+        $this->app->singleton(SuccessfulPasswordResetLinkRequestResponse::class, GenericPasswordResetLinkResponse::class);
     }
 
     /**
@@ -29,6 +47,7 @@ class FortifyServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureActions();
+        $this->configureAuthentication();
         $this->configureViews();
         $this->configureRateLimiting();
     }
@@ -43,6 +62,38 @@ class FortifyServiceProvider extends ServiceProvider
     }
 
     /**
+     * REQ-02 IAM-02 / IAM-04: login.
+     */
+    private function configureAuthentication(): void
+    {
+        // Mismo resultado (null → "Credenciales incorrectas.") si el usuario no existe,
+        // la contraseña es incorrecta o el usuario está desactivado.
+        Fortify::authenticateUsing(function (Request $request) {
+            $user = User::where('email', $request->input(Fortify::username()))->first();
+
+            // Siempre se comprueba un hash (aunque el correo no exista) para que el tiempo de
+            // respuesta no revele qué correos están registrados.
+            $passwordOk = Hash::check(
+                (string) $request->input('password'),
+                $user?->password ?? '$2y$12$'.str_repeat('a', 53)
+            );
+
+            return $user && $user->is_active && $passwordOk ? $user : null;
+        });
+
+        // Turnstile se valida antes de comprobar la contraseña; el bloqueo por intentos fallidos
+        // (EnsureLoginIsNotThrottled + LoginRateLimiter) va primero.
+        Fortify::authenticateThrough(fn (Request $request) => array_filter([
+            EnsureLoginIsNotThrottled::class,
+            EnsureTurnstileIsValid::class,
+            config('fortify.lowercase_usernames') ? CanonicalizeUsername::class : null,
+            Features::enabled(Features::twoFactorAuthentication()) ? RedirectIfTwoFactorAuthenticatable::class : null,
+            AttemptToAuthenticate::class,
+            PrepareAuthenticatedSession::class,
+        ]));
+    }
+
+    /**
      * Configure Fortify views.
      */
     private function configureViews(): void
@@ -50,6 +101,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'status' => $request->session()->get('status'),
+            'turnstileSiteKey' => Turnstile::siteKey(),
         ]));
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
@@ -75,14 +127,15 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureRateLimiting(): void
     {
+        // REQ-02 IAM-03: 5 códigos MFA por sesión de login + IP cada 15 minutos.
         RateLimiter::for('two-factor', function (Request $request) {
-            return Limit::perMinute(5)->by($request->session()->get('login.id'));
+            return Limit::perMinutes(15, 5)->by($request->session()->get('login.id').'|'.$request->ip());
         });
 
+        // REQ-02 IAM-04: límite adicional por IP (frena ataques contra muchos emails).
+        // El límite por email + IP de intentos fallidos está en LoginRateLimiter.
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
-
-            return Limit::perMinute(5)->by($throttleKey);
+            return Limit::perMinute(20)->by($request->ip());
         });
     }
 }

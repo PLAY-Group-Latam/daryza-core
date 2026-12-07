@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Laravel\Fortify\Features;
 
 test('login screen can be rendered', function () {
@@ -16,6 +17,7 @@ test('users can authenticate using the login screen', function () {
     $response = $this->post(route('login.store'), [
         'email' => $user->email,
         'password' => 'password',
+        'cf-turnstile-response' => 'test-token',
     ]);
 
     $this->assertAuthenticated();
@@ -43,6 +45,7 @@ test('users with two factor enabled are redirected to two factor challenge', fun
     $response = $this->post(route('login'), [
         'email' => $user->email,
         'password' => 'password',
+        'cf-turnstile-response' => 'test-token',
     ]);
 
     $response->assertRedirect(route('two-factor.login'));
@@ -56,6 +59,7 @@ test('users can not authenticate with invalid password', function () {
     $this->post(route('login.store'), [
         'email' => $user->email,
         'password' => 'wrong-password',
+        'cf-turnstile-response' => 'test-token',
     ]);
 
     $this->assertGuest();
@@ -73,11 +77,13 @@ test('users can logout', function () {
 test('users are rate limited', function () {
     $user = User::factory()->create();
 
-    RateLimiter::increment(md5('login'.implode('|', [$user->email, '127.0.0.1'])), amount: 5);
+    // Bloqueo por intentos fallidos (email + IP), REQ-02 IAM-04.
+    RateLimiter::increment(Str::transliterate(Str::lower($user->email).'|127.0.0.1'), amount: 5);
 
-    $response = $this->post(route('login.store'), [
+    $response = $this->postJson(route('login.store'), [
         'email' => $user->email,
         'password' => 'wrong-password',
+        'cf-turnstile-response' => 'test-token',
     ]);
 
     $response->assertTooManyRequests();

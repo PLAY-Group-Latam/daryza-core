@@ -3,6 +3,7 @@
 namespace App\Http\Web\Controllers\Settings;
 
 use App\Http\Web\Controllers\Controller;
+use App\Support\Security\SecurityLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
@@ -32,6 +33,10 @@ class PasswordController extends Controller
         $request->user()->update([
             'password' => $validated['password'],
         ]);
+
+        // REQ-02 IAM-05: el hash cambió, así que AuthenticateSession cierra las demás sesiones
+        // del usuario en su siguiente petición (esta sesión se actualiza en la misma petición).
+        SecurityLog::event('auth.password_changed', ['user_id' => $request->user()->id, 'by' => $request->user()->id]);
 
         return back();
     }

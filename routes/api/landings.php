@@ -6,5 +6,5 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('landings')->group(function () {
     Route::get('/sections', LandingSectionsController::class);
-    Route::post('/{slug}/leads', [LandingLeadApiController::class, 'store']);
+    Route::post('/{slug}/leads', [LandingLeadApiController::class, 'store'])->middleware(['throttle:public-forms', 'turnstile']);
 });

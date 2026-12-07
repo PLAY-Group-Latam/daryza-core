@@ -52,6 +52,18 @@ return [
 
     'channels' => [
 
+        // REQ-02 IAM-09: eventos de acceso en JSON por stdout del contenedor.
+        // Nunca se registran contraseñas, códigos MFA, secretos TOTP ni tokens.
+        'security' => [
+            'driver' => 'monolog',
+            'level' => 'info',
+            'handler' => StreamHandler::class,
+            'formatter' => \Monolog\Formatter\JsonFormatter::class,
+            'with' => [
+                'stream' => env('SECURITY_LOG_STREAM', 'php://stdout'),
+            ],
+        ],
+
         'stack' => [
             'driver' => 'stack',
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),

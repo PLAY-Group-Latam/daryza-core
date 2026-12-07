@@ -7,7 +7,7 @@ use App\Http\Web\Controllers\JobsPortal\PlaceController;
 use App\Http\Web\Controllers\JobsPortal\PublicJobController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('admin/jobs')->name('admin.jobs.')->middleware('auth')->group(function () {
+Route::prefix('admin/jobs')->name('admin.jobs.')->middleware(['auth', 'active', 'mfa', 'can:admin.access'])->group(function () {
     Route::resource('places', PlaceController::class)->except(['show'])->parameters(['places' => 'place']);
     Route::resource('departments', AreaController::class)->except(['show'])->parameters(['departments' => 'area']);
     Route::resource('offers', JobController::class)->except(['show'])->parameters(['offers' => 'job']);
