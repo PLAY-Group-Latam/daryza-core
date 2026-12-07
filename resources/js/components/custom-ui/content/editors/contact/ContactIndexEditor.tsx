@@ -1,7 +1,7 @@
 'use client';
 
 import ResponsiveBannerEditor from '@/components/custom-ui/content/ResponsiveBannerEditor';
-import { Upload } from '@/components/custom-ui/upload';
+import { FramedUpload } from '@/components/custom-ui/image-spec/FramedUpload';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -32,33 +32,6 @@ const CARD_LABELS = [
 ];
 
 // ─── Componentes Internos ─────────────────────────────────────────────────────
-
-function UploadFixed({
-    value,
-    onChange,
-    className,
-}: {
-    value: File | string | null;
-    onChange: (f: File | string | null) => void;
-    className?: string;
-}) {
-    return (
-        <div
-            className={`group relative overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50 ${className ?? ''}`}
-        >
-            {/* Contenedor del Upload */}
-            <div className="h-full w-full [&_img]:!h-full [&_img]:!w-full [&_img]:!rounded-none [&_img]:!object-cover [&>*]:!h-full [&>*]:!w-full">
-                <Upload
-                    value={value}
-                    onFileChange={onChange}
-                    accept="image/*"
-                    // Asegúrate de que el componente Upload no tenga un botón de borrar interno que choque
-                    previewClassName="!w-full !h-full !object-cover !rounded-none !border-0 !bg-transparent"
-                />
-            </div>
-        </div>
-    );
-}
 
 function CardEditor({
     card,
@@ -100,7 +73,8 @@ function CardEditor({
                     <Label className="text-[9px] font-semibold tracking-widest text-slate-400 uppercase">
                         Imagen (Opcional)
                     </Label>
-                    <UploadFixed
+                    <FramedUpload
+                        spec="contact.card"
                         value={card.imagen}
                         onChange={(file) => onUpdate({ imagen: file })}
                         className="mx-auto aspect-square w-full max-w-[140px] sm:mx-0"
@@ -185,7 +159,7 @@ export default function ContactIndexEditor({ section }: Props) {
     const rawContent = section.content?.content as ContactContent;
     const rawBanner = rawContent?.banner;
 
-    const { data, setData, put, processing } = useForm<{
+    const { data, setData, post, processing, transform } = useForm<{
         content: ContactContent;
     }>({
         content: {
@@ -220,7 +194,9 @@ export default function ContactIndexEditor({ section }: Props) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(
+        // PHP no parsea multipart en un PUT real: se envía POST con _method=PUT.
+        transform((values) => ({ ...values, _method: 'PUT' }));
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,
@@ -239,6 +215,7 @@ export default function ContactIndexEditor({ section }: Props) {
             className="mx-auto max-w-4xl space-y-6 pb-20"
         >
             <ResponsiveBannerEditor
+                spec="contact.banner"
                 title="Banner de Contacto"
                 description="Imagen principal de la cabecera."
                 allowedType="image"

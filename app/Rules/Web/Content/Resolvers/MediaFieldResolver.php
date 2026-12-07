@@ -19,8 +19,9 @@ class MediaFieldResolver
             return $this->resolveMediaArray($key, $val);
         }
 
+        // Archivo: formato y peso los valida ContentImageProfiles (por sección/campo).
         if ($val instanceof UploadedFile) {
-            return [$key => 'file|mimes:jpeg,png,jpg,gif,svg,mp4,pdf,webp|max:20480'];
+            return [];
         }
 
         return [$key => 'nullable|string'];

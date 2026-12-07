@@ -122,8 +122,8 @@ export default function BusinessLineForm({ businessLine }: Props) {
                             </p>
                         )}
                     </div>
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 space-y-2">
-                        <p className="text-xs font-semibold text-slate-600">
+                    <div className="rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 space-y-2">
+                        <p className="text-sm font-bold text-slate-800">
                             Especificaciones recomendadas
                         </p>
                         <div className="grid grid-cols-1 gap-2">
@@ -132,7 +132,7 @@ export default function BusinessLineForm({ businessLine }: Props) {
                                 { label: 'Peso máximo', value: '500 KB' },
                             ].map(({ label, value }) => (
                                 <div key={label} className="flex justify-between items-center text-xs border-b border-slate-100 pb-1">
-                                    <span className="font-semibold uppercase tracking-widest text-slate-400 text-[9px]">
+                                    <span className="font-semibold uppercase tracking-widest text-slate-600 text-[10px]">
                                         {label}
                                     </span>
                                     <span className="font-medium text-slate-700">
@@ -141,7 +141,7 @@ export default function BusinessLineForm({ businessLine }: Props) {
                                 </div>
                             ))}
                         </div>
-                        <p className="text-[10px] text-slate-400">
+                        <p className="text-xs text-slate-600">
                             Se recomienda fondo transparente para el svg y color negro.
                         </p>
                     </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import ResponsiveBannerEditor from '@/components/custom-ui/content/ResponsiveBannerEditor';
-import { Upload } from '@/components/custom-ui/upload';
+import { FramedUpload } from '@/components/custom-ui/image-spec/FramedUpload';
 import { Button } from '@/components/ui/button';
 import { ContentSectionProps as Props } from '@/types/content/content';
 import {
@@ -13,36 +13,12 @@ import { Image, Save } from 'lucide-react';
 import { toast } from 'sonner';
 
 // ─── Componente Upload para la imagen del formulario ──────────────────────────
-function UploadFormImage({
-    value,
-    onChange,
-    className,
-}: {
-    value: File | string | null;
-    onChange: (f: File | string | null) => void;
-    className?: string;
-}) {
-    return (
-        <div
-            className={`overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50 ${className ?? ''}`}
-        >
-            <div className="h-full w-full [&_img]:!h-full [&_img]:!w-full [&_img]:!rounded-none [&_img]:!object-cover [&>*]:!h-full [&>*]:!w-full">
-                <Upload
-                    value={value}
-                    onFileChange={onChange}
-                    accept="image/*"
-                    previewClassName="!w-full !h-full !object-cover !rounded-none !border-0 !bg-transparent"
-                />
-            </div>
-        </div>
-    );
-}
 
 export default function CustomerServiceEditor({ section }: Props) {
     const rawContent = section.content?.content as CustomerServiceContent;
     const rawBanner = rawContent?.banner;
 
-    const { data, setData, put, processing } = useForm<{
+    const { data, setData, post, processing, transform } = useForm<{
         content: CustomerServiceContent;
     }>({
         content: {
@@ -70,7 +46,9 @@ export default function CustomerServiceEditor({ section }: Props) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(
+        // PHP no parsea multipart en un PUT real: se envía POST con _method=PUT.
+        transform((values) => ({ ...values, _method: 'PUT' }));
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,
@@ -87,6 +65,7 @@ export default function CustomerServiceEditor({ section }: Props) {
         <form onSubmit={handleSubmit} className="mx-auto max-w-4xl space-y-6">
             {/* ── Banner Principal Unificado ── */}
             <ResponsiveBannerEditor
+                spec="contact.banner"
                 title="Banner Principal"
                 description="Hero principal del Servicio al cliente."
                 allowedType="image"
@@ -119,7 +98,8 @@ export default function CustomerServiceEditor({ section }: Props) {
                     </div>
                 </div>
                 <div className="flex justify-center p-6">
-                    <UploadFormImage
+                    <FramedUpload
+                        spec="contact.formImage"
                         value={data.content.form_image}
                         onChange={setFormImage}
                         className="aspect-[3/4] w-[200px]"

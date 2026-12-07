@@ -22,9 +22,8 @@ class BanksFieldResolver
         $rules["{$key}.{$index}.id"] = ['required'];
 
   
-        if (isset($item['image']) && $item['image'] instanceof \Illuminate\Http\UploadedFile) {
-            $rules["{$key}.{$index}.image"] = ['nullable', 'image', 'max:2048'];
-        } else {
+        // Archivo: lo valida ContentImageProfiles. Aquí solo el caso URL/string.
+        if (! (($item['image'] ?? null) instanceof \Illuminate\Http\UploadedFile)) {
             $rules["{$key}.{$index}.image"] = ['nullable', 'string'];
         }
     }

@@ -1,6 +1,6 @@
 'use client';
 
-import { Upload } from '@/components/custom-ui/upload';
+import { FramedUpload } from '@/components/custom-ui/image-spec/FramedUpload';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -23,35 +23,10 @@ interface FilterProductContent {
     promo: SingleImage;
 }
 
-function UploadFixed({
-    value,
-    onChange,
-    className,
-}: {
-    value: File | string | null;
-    onChange: (f: File | string | null) => void;
-    className?: string;
-}) {
-    return (
-        <div
-            className={`overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50 ${className ?? ''}`}
-        >
-            <div className="h-full w-full [&_img]:!object-cover [&>*]:!h-full [&>*]:!w-full">
-                <Upload
-                    value={value}
-                    onFileChange={onChange}
-                    accept="image/*"
-                    previewClassName="!w-full !h-full !object-cover !border-0 !bg-transparent"
-                />
-            </div>
-        </div>
-    );
-}
-
 export default function FilterProductEditor({ section }: Props) {
     const rawContent = section.content?.content as FilterProductContent;
 
-    const { data, setData, put, processing, transform } = useForm<{
+    const { data, setData, post, processing, transform } = useForm<{
         content: FilterProductContent;
     }>({
         content: {
@@ -71,6 +46,7 @@ export default function FilterProductEditor({ section }: Props) {
     });
 
     transform((values) => ({
+        _method: 'PUT',
         content: {
             banner: { ...values.content.banner, type: 'image' },
             promo: { ...values.content.promo, type: 'image', src_mobile: null },
@@ -92,7 +68,7 @@ export default function FilterProductEditor({ section }: Props) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,
@@ -113,6 +89,7 @@ export default function FilterProductEditor({ section }: Props) {
             {/* ── SECCIÓN BANNER PRINCIPAL (Usando el componente responsivo) ── */}
             <div className="relative">
                 <ResponsiveBannerEditor
+                    spec="system.banner"
                     title="Banner Principal"
                     description="Este banner aparecera en la página de productos."
                     data={{
@@ -148,7 +125,8 @@ export default function FilterProductEditor({ section }: Props) {
                             <Label className="flex items-center gap-1 text-xs font-bold text-slate-400 uppercase">
                                 Imagen Vertical
                             </Label>
-                            <UploadFixed
+                            <FramedUpload
+                                spec="system.promoSide"
                                 value={data.content.promo.src_desktop}
                                 onChange={(file) =>
                                     updatePromo({ src_desktop: file })

@@ -23,9 +23,8 @@ class CardsFieldResolver
             $rules["{$key}.{$index}.titulo_bold"]   = ['nullable', 'string', 'max:255'];
             $rules["{$key}.{$index}.items"]         = ['nullable', 'array'];
 
-            if (isset($card['imagen']) && $card['imagen'] instanceof \Illuminate\Http\UploadedFile) {
-                $rules["{$key}.{$index}.imagen"] = ['nullable', 'image', 'max:2048'];
-            } else {
+            // Archivo: lo valida ContentImageProfiles. Aquí solo el caso URL/string.
+            if (! (($card['imagen'] ?? null) instanceof \Illuminate\Http\UploadedFile)) {
                 $rules["{$key}.{$index}.imagen"] = ['nullable', 'string'];
             }
         }

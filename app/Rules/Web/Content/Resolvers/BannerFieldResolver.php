@@ -24,15 +24,12 @@ class BannerFieldResolver
 
         $rules["{$key}.type"] = ['required', 'in:image,url'];
 
-        $srcDesktop = $value['src_desktop'] ?? null;
-        $rules["{$key}.src_desktop"] = $srcDesktop instanceof UploadedFile
-            ? ['nullable', 'image', 'max:5120']
-            : ['nullable', 'string'];
-
-        $srcMobile = $value['src_mobile'] ?? null;
-        $rules["{$key}.src_mobile"] = $srcMobile instanceof UploadedFile
-            ? ['nullable', 'image', 'max:5120']
-            : ['nullable', 'string'];
+        // Si es archivo, formato y peso los valida ContentImageProfiles; aquí solo el caso URL/string.
+        foreach (['src_desktop', 'src_mobile'] as $field) {
+            if (! ($value[$field] ?? null) instanceof UploadedFile) {
+                $rules["{$key}.{$field}"] = ['nullable', 'string'];
+            }
+        }
 
         $rules["{$key}.link_url"] = ['nullable', 'string', 'url:http,https'];
 

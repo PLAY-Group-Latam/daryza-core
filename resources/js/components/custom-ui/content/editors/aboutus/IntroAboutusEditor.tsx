@@ -22,7 +22,7 @@ function getYouTubeEmbedUrl(url: string) {
 export default function IntroAboutusEditor({ section }: Props) {
     const rawContent = section.content?.content as IntroAboutusContent;
 
-    const { data, setData, put, processing } = useForm<{
+    const { data, setData, post, processing, transform } = useForm<{
         content: IntroAboutusContent;
     }>({
         content: {
@@ -41,7 +41,9 @@ export default function IntroAboutusEditor({ section }: Props) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(
+        // PHP no parsea multipart en un PUT real: se envía POST con _method=PUT.
+        transform((values) => ({ ...values, _method: 'PUT' }));
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,

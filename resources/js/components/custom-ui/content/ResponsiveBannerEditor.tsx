@@ -1,31 +1,33 @@
-import React from 'react';
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { 
-    Monitor, 
-    Smartphone, 
-    Link2, 
-    Image as ImageIcon, 
-    MousePointerClick,
-    Info,
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import type { ImageSpecKey } from '@/lib/image-specs/registry';
+import {
+    FileImage,
     FileVideo,
-    FileImage 
+    Image as ImageIcon,
+    Info,
+    Link2,
+    Monitor,
+    MousePointerClick,
+    Smartphone,
 } from 'lucide-react';
+import React from 'react';
 import { Upload } from '../upload'; // Ajusta la ruta según tu estructura
 
 // ── SUB-COMPONENTE DE GUÍAS DINÁMICO ────────────────────────────────
 // Recibe el tipo para saber qué restricción mostrar
 const UploadGuidelines = ({ type }: { type: 'image' | 'video' | 'both' }) => (
-    <div className="flex flex-wrap gap-4 p-3 bg-white border border-gray-200 rounded-xl">
+    <div className="flex flex-wrap gap-4 rounded-xl border border-gray-200 bg-white p-3">
         <div className="flex items-center gap-2 text-[11px] font-bold text-gray-700">
             <Info size={14} strokeWidth={2.5} />
             <span>RESTRICCIONES:</span>
         </div>
-        
+
         {(type === 'image' || type === 'both') && (
             <div className="flex items-center gap-1.5 text-[11px] text-slate-600">
                 <FileImage size={13} className="text-slate-400" />
-                <span className="font-bold">Imágenes:</span> Máx. 1 MB (JPG, PNG)
+                <span className="font-bold">Imágenes:</span> Máx. 1 MB (JPG,
+                PNG)
             </div>
         )}
 
@@ -53,17 +55,22 @@ interface Props {
     onChange: (updates: Partial<BannerData>) => void;
     showTypeTabs?: boolean;
     allowedType?: 'image' | 'video' | 'both'; // Nueva prop para controlar el modo
+    /**
+     * Clave de `IMAGE_SPECS` (variantes `desktop` y `mobile`). Muestra la guía de
+     * medidas/formato/peso junto a cada input y valida el archivo elegido.
+     */
+    spec?: ImageSpecKey;
 }
 
-const ResponsiveBannerEditor: React.FC<Props> = ({ 
-    title, 
-    description, 
-    data, 
+const ResponsiveBannerEditor: React.FC<Props> = ({
+    title,
+    description,
+    data,
     onChange,
     showTypeTabs = true,
-    allowedType = 'image' // Por defecto solo imagen
+    allowedType = 'image', // Por defecto solo imagen
+    spec,
 }) => {
-    
     const TYPE_TABS = [
         { key: 'image', label: 'Imagen Estática', Icon: ImageIcon },
         { key: 'url', label: 'Imagen con Enlace', Icon: MousePointerClick },
@@ -77,33 +84,42 @@ const ResponsiveBannerEditor: React.FC<Props> = ({
     };
 
     return (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all hover:shadow-md">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:shadow-md">
             {/* Header */}
-            <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/50">
+            <div className="border-b border-slate-100 bg-slate-50/50 px-6 py-5">
                 <div className="flex items-center gap-3">
-                    <div className="p-2.5 bg-primary/10 rounded-xl text-primary">
-                        {allowedType === 'video' ? <FileVideo size={22} /> : <ImageIcon size={22} />}
+                    <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
+                        {allowedType === 'video' ? (
+                            <FileVideo size={22} />
+                        ) : (
+                            <ImageIcon size={22} />
+                        )}
                     </div>
                     <div>
-                        <h3 className="text-lg font-bold text-slate-900 tracking-tight">{title}</h3>
-                        <p className="text-sm text-slate-500 leading-relaxed">{description}</p>
+                        <h3 className="text-lg font-bold tracking-tight text-slate-900">
+                            {title}
+                        </h3>
+                        <p className="text-sm leading-relaxed text-slate-500">
+                            {description}
+                        </p>
                     </div>
                 </div>
             </div>
 
-            <div className="p-6 space-y-8">
+            <div className="space-y-8 p-6">
                 {/* Selector de Tipo (URL o Estático) */}
                 {showTypeTabs && (
-                    <div className="flex p-1 bg-slate-100 rounded-xl w-fit min-w-[320px]">
+                    <div className="flex w-fit min-w-[320px] rounded-xl bg-slate-100 p-1">
                         {TYPE_TABS.map(({ key, label, Icon }) => (
                             <button
                                 key={key}
                                 type="button"
                                 onClick={() => onChange({ type: key })}
-                                className={`flex flex-1 items-center justify-center gap-2 py-2 px-4 text-sm font-semibold rounded-lg transition-all
-                                    ${data.type === key
+                                className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
+                                    data.type === key
                                         ? 'bg-white text-slate-900 shadow-sm'
-                                        : 'text-slate-500 hover:text-slate-700'}`}
+                                        : 'text-slate-500 hover:text-slate-700'
+                                }`}
                             >
                                 <Icon size={16} />
                                 {label}
@@ -112,10 +128,10 @@ const ResponsiveBannerEditor: React.FC<Props> = ({
                     </div>
                 )}
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
                     {/* Desktop */}
-                    <div className="lg:col-span-8 space-y-3">
-                        <Label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <div className="space-y-3 lg:col-span-8">
+                        <Label className="flex items-center gap-2 text-xs font-bold tracking-wider text-slate-400 uppercase">
                             <Monitor size={14} className="text-primary" />
                             Vista Desktop
                         </Label>
@@ -123,23 +139,33 @@ const ResponsiveBannerEditor: React.FC<Props> = ({
                             type={allowedType === 'video' ? 'video' : 'image'}
                             accept={getAccept()}
                             value={data.src_desktop}
-                            onFileChange={(file) => onChange({ src_desktop: file })}
+                            spec={spec}
+                            variant="desktop"
+                            onFileChange={(file) =>
+                                onChange({ src_desktop: file })
+                            }
                             previewClassName="w-full aspect-[21/9] lg:aspect-[3/1]"
                         />
                     </div>
 
                     {/* Mobile */}
-                    <div className="lg:col-span-4 space-y-3">
-                        <Label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <div className="space-y-3 lg:col-span-4">
+                        <Label className="flex items-center gap-2 text-xs font-bold tracking-wider text-slate-400 uppercase">
                             <Smartphone size={14} className="text-primary" />
                             Vista Móvil
                         </Label>
                         <div className="flex justify-center lg:justify-start">
                             <Upload
-                                type={allowedType === 'video' ? 'video' : 'image'}
+                                type={
+                                    allowedType === 'video' ? 'video' : 'image'
+                                }
                                 accept={getAccept()}
                                 value={data.src_mobile}
-                                onFileChange={(file) => onChange({ src_mobile: file })}
+                                spec={spec}
+                                variant="mobile"
+                                onFileChange={(file) =>
+                                    onChange({ src_mobile: file })
+                                }
                                 previewClassName="w-[140px] aspect-[9/16]"
                             />
                         </div>
@@ -148,15 +174,22 @@ const ResponsiveBannerEditor: React.FC<Props> = ({
 
                 {/* Campo URL */}
                 {(data.type === 'url' || !showTypeTabs) && (
-                    <div className="pt-6 border-t border-slate-100 space-y-3">
-                        <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Enlace de redirección</Label>
-                        <div className="relative group">
-                            <Link2 className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary" size={18} />
+                    <div className="space-y-3 border-t border-slate-100 pt-6">
+                        <Label className="text-xs font-bold tracking-wider text-slate-400 uppercase">
+                            Enlace de redirección
+                        </Label>
+                        <div className="group relative">
+                            <Link2
+                                className="absolute top-1/2 left-4 -translate-y-1/2 text-slate-400 group-focus-within:text-primary"
+                                size={18}
+                            />
                             <Input
                                 value={data.link_url || ''}
-                                onChange={(e) => onChange({ link_url: e.target.value })}
+                                onChange={(e) =>
+                                    onChange({ link_url: e.target.value })
+                                }
                                 placeholder="https://..."
-                                className="pl-11 h-12 bg-slate-50 rounded-xl"
+                                className="h-12 rounded-xl bg-slate-50 pl-11"
                             />
                         </div>
                     </div>
@@ -164,7 +197,8 @@ const ResponsiveBannerEditor: React.FC<Props> = ({
 
                 {/* Footer Dinámico con las restricciones correctas */}
                 <div className="pt-2">
-                    <UploadGuidelines type={allowedType} />
+                    {/* Con `spec` la guía por campo ya muestra formato y peso reales. */}
+                    {!spec && <UploadGuidelines type={allowedType} />}
                 </div>
             </div>
         </div>

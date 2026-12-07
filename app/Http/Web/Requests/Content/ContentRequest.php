@@ -16,7 +16,7 @@ class ContentRequest extends FormRequest
     {
         return [
          
-            'content' => ['required', 'array', new ContentRule],
+            'content' => ['required', 'array', new ContentRule($this->route('type'))],
         ];
     }
 

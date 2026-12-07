@@ -21,7 +21,11 @@ class ContentRule implements ValidationRule
 {
     private array $resolvers;
 
-    public function __construct()
+    /**
+     * @param string|null $sectionType `page_sections.type` de la ruta; decide el perfil
+     *                                de formato/peso de los archivos subidos.
+     */
+    public function __construct(private readonly ?string $sectionType = null)
     {
         $this->resolvers = [
             new BrandsFieldResolver(),
@@ -57,6 +61,10 @@ class ContentRule implements ValidationRule
                 }
             }
         }
+
+        // Formato y peso de cada archivo subido (fuente única: ContentImageProfiles).
+        // Se aplica al final para prevalecer sobre cualquier regla estructural previa.
+        $rules = array_merge($rules, ContentImageProfiles::rulesForContent($value, $this->sectionType));
 
         $validator = Validator::make($value, $rules);
 

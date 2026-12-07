@@ -371,6 +371,7 @@ export default function BlogForm({ categories, blog }: BlogFormProps) {
                                         <Upload
                                             value={field.value}
                                             onFileChange={field.onChange}
+                                            spec="blog.miniature"
                                             previewClassName="w-full h-36"
                                         />
                                         {errors.image && (

@@ -1,8 +1,16 @@
+import { ImageSpecHint } from '@/components/custom-ui/image-spec/ImageSpecHint';
+import { useImageSpec } from '@/components/custom-ui/image-spec/useImageSpec';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import type { ImageSpecKey } from '@/lib/image-specs/registry';
+import type {
+    ImageFileReport,
+    ImageVariantName,
+} from '@/lib/image-specs/types';
 import { cn } from '@/lib/utils';
 import { Trash2Icon, UploadIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 interface UploadProps {
     onFileChange?: (file: File | null) => void;
@@ -11,6 +19,18 @@ interface UploadProps {
     accept?: string;
     placeholder?: string;
     type?: 'image' | 'video';
+    /**
+     * Opcional. Clave de `IMAGE_SPECS`: muestra la guía de medidas/formato/peso
+     * y valida el archivo elegido (formato y peso máx. bloquean; medidas solo avisan).
+     * Sin esta prop el componente se comporta exactamente como antes.
+     */
+    spec?: ImageSpecKey;
+    /** Variante de la spec a mostrar/validar (desktop, mobile…). */
+    variant?: ImageVariantName;
+    /** Oculta la guía y deja solo la validación (p. ej. si el padre ya la muestra). */
+    hideHint?: boolean;
+    /** Notifica el resultado del análisis (o `null` al quitar el archivo) para mostrar la guía fuera. */
+    onReport?: (report: ImageFileReport | null) => void;
 }
 
 function getInitialPreview(
@@ -28,7 +48,14 @@ export function Upload({
     accept = 'image/*',
     placeholder,
     type = 'image',
+    spec,
+    variant,
+    hideHint = false,
+    onReport,
 }: UploadProps) {
+    const imageSpec = useImageSpec(type === 'image' ? spec : undefined, {
+        variant,
+    });
     const [localPreview, setLocalPreview] = useState<string | null>(() =>
         getInitialPreview(value),
     );
@@ -38,9 +65,23 @@ export function Upload({
     // Preview final: archivo local elegido por el usuario, o el value externo
     const preview = localPreview ?? getInitialPreview(value);
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0] ?? null;
         if (file) {
+            const ok = await imageSpec.check(file);
+            onReport?.(imageSpec.lastReport.current);
+            // Sin guía visible ni callback, avisamos por toast para no fallar en silencio.
+            if (hideHint && !onReport) {
+                imageSpec.lastReport.current?.issues.forEach((issue) =>
+                    issue.level === 'error'
+                        ? toast.error(issue.message)
+                        : toast.warning(issue.message),
+                );
+            }
+            if (!ok) {
+                e.target.value = '';
+                return;
+            }
             setLocalPreview(URL.createObjectURL(file));
             onFileChange?.(file);
         }
@@ -48,6 +89,8 @@ export function Upload({
 
     const handleRemove = () => {
         setLocalPreview(null);
+        imageSpec.reset();
+        onReport?.(null);
         if (fileInputRef.current) fileInputRef.current.value = '';
         onFileChange?.(null);
     };
@@ -121,11 +164,19 @@ export function Upload({
 
             <Input
                 type="file"
-                accept={accept}
+                accept={imageSpec.accept ?? accept}
                 className="hidden"
                 ref={fileInputRef}
                 onChange={handleChange}
             />
+
+            {spec && type === 'image' && !hideHint && (
+                <ImageSpecHint
+                    spec={spec}
+                    variant={variant}
+                    report={imageSpec.report}
+                />
+            )}
         </div>
     );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { Upload } from '@/components/custom-ui/upload';
+import { FramedUpload } from '@/components/custom-ui/image-spec/FramedUpload';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,34 +16,6 @@ import { toast } from 'sonner';
 const DEFAULT_CARD = (): SustainabilityCard => ({ imagen: null, nombre: '' });
 
 // ─── Upload con aspect ratio fijo ─────────────────────────────────────────────
-
-function UploadFixed({
-    value,
-    onChange,
-    className,
-    uploadKey,
-}: {
-    value: File | string | null;
-    onChange: (f: File | string | null) => void;
-    className?: string;
-    uploadKey?: string | number;
-}) {
-    return (
-        <div
-            className={`overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50 ${className ?? ''}`}
-        >
-            <div className="h-full w-full [&_img]:!h-full [&_img]:!w-full [&_img]:!rounded-none [&_img]:!object-cover [&>*]:!h-full [&>*]:!w-full">
-                <Upload
-                    key={uploadKey}
-                    value={value}
-                    onFileChange={onChange}
-                    accept="image/*"
-                    previewClassName="!w-full !h-full !object-cover !rounded-none !border-0 !bg-transparent"
-                />
-            </div>
-        </div>
-    );
-}
 
 // ─── Editor de una card ───────────────────────────────────────────────────────
 
@@ -82,7 +54,8 @@ function CardEditor({
                     <Label className="text-[9px] font-semibold tracking-widest text-slate-400 uppercase">
                         Imagen
                     </Label>
-                    <UploadFixed
+                    <FramedUpload
+                        spec="about.sustainability"
                         value={card.imagen}
                         onChange={(file) => onUpdate({ imagen: file })}
                         className="aspect-square w-full rounded-full"
@@ -112,7 +85,7 @@ function CardEditor({
 export default function SustainabilityEditor({ section }: Props) {
     const rawContent = section.content?.content as SustainabilityContent;
 
-    const { data, setData, put, processing } = useForm<{
+    const { data, setData, post, processing, transform } = useForm<{
         content: SustainabilityContent;
     }>({
         content: {
@@ -147,7 +120,9 @@ export default function SustainabilityEditor({ section }: Props) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(
+        // PHP no parsea multipart en un PUT real: se envía POST con _method=PUT.
+        transform((values) => ({ ...values, _method: 'PUT' }));
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,

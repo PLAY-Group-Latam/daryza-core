@@ -1,7 +1,7 @@
 'use client';
 
 import ResponsiveBannerEditor from '@/components/custom-ui/content/ResponsiveBannerEditor';
-import { Upload } from '@/components/custom-ui/upload';
+import { FramedUpload } from '@/components/custom-ui/image-spec/FramedUpload';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -29,31 +29,6 @@ const checkerboardStyle = {
 };
 
 // ─── Upload para elementos secundarios (Cards y Form) ─────────────────────────
-
-function UploadFixed({
-    value,
-    onChange,
-    className,
-}: {
-    value: File | string | null;
-    onChange: (f: File | string | null) => void;
-    className?: string;
-}) {
-    return (
-        <div
-            className={`overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50 ${className ?? ''}`}
-        >
-            <div className="h-full w-full [&_img]:!h-full [&_img]:!w-full [&_img]:!rounded-none [&_img]:!object-cover [&>*]:!h-full [&>*]:!w-full">
-                <Upload
-                    value={value}
-                    onFileChange={onChange}
-                    accept="image/*"
-                    previewClassName="!w-full !h-full !object-cover !rounded-none !border-0 !bg-transparent"
-                />
-            </div>
-        </div>
-    );
-}
 
 // ─── Editor de una card ──────────────────────────────────────────────────────
 
@@ -89,16 +64,14 @@ function CardEditor({
                         <Label className="w-full text-center text-[9px] font-bold tracking-widest text-slate-400 uppercase">
                             Imagen
                         </Label>
-                        <div
-                            className="group/img relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-xl border border-slate-200"
+                        <FramedUpload
+                            spec="contact.distributorCard"
+                            value={card.imagen}
+                            onChange={(file) => onUpdate({ imagen: file })}
                             style={checkerboardStyle}
-                        >
-                            <UploadFixed
-                                value={card.imagen}
-                                onChange={(file) => onUpdate({ imagen: file })}
-                                className="h-full w-full border-0 bg-transparent"
-                            />
-                        </div>
+                            hintClassName="w-44"
+                            className="h-24 w-24 !border-solid !border-slate-200"
+                        />
                     </div>
 
                     <div className="min-w-0 flex-1 space-y-4">
@@ -141,7 +114,7 @@ export default function DistributorNetworkEditor({ section }: Props) {
     const rawContent = section.content?.content as DistributorNetworkContent;
     const rawBanner = rawContent?.banner;
 
-    const { data, setData, put, processing } = useForm<{
+    const { data, setData, post, processing, transform } = useForm<{
         content: DistributorNetworkContent;
     }>({
         content: {
@@ -180,7 +153,9 @@ export default function DistributorNetworkEditor({ section }: Props) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(
+        // PHP no parsea multipart en un PUT real: se envía POST con _method=PUT.
+        transform((values) => ({ ...values, _method: 'PUT' }));
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,
@@ -197,6 +172,7 @@ export default function DistributorNetworkEditor({ section }: Props) {
         <form onSubmit={handleSubmit} className="mx-auto max-w-4xl space-y-6">
             {/* Banner Principal Unificado */}
             <ResponsiveBannerEditor
+                spec="contact.banner"
                 title="Banner Principal"
                 description="Hero principal de la red de distribuidores."
                 allowedType="image"
@@ -228,7 +204,8 @@ export default function DistributorNetworkEditor({ section }: Props) {
                     </div>
                 </div>
                 <div className="flex justify-center p-6">
-                    <UploadFixed
+                    <FramedUpload
+                        spec="contact.formImage"
                         value={data.content.form_image}
                         onChange={setFormImage}
                         className="aspect-[3/4] w-[200px]"

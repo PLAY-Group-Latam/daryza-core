@@ -1,6 +1,6 @@
 'use client';
 
-import { Upload } from '@/components/custom-ui/upload';
+import { FramedUpload } from '@/components/custom-ui/image-spec/FramedUpload';
 import { Button } from '@/components/ui/button';
 import { ContentSectionProps as Props } from '@/types/content/content';
 import { ImageFormContent } from '@/types/content/content-types';
@@ -13,7 +13,7 @@ import { toast } from 'sonner';
 export default function ImageFormEditor({ section }: Props) {
     const rawContent = section.content?.content as ImageFormContent;
 
-    const { data, setData, put, processing } = useForm<{
+    const { data, setData, post, processing, transform } = useForm<{
         content: ImageFormContent;
     }>({
         content: {
@@ -23,7 +23,9 @@ export default function ImageFormEditor({ section }: Props) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(
+        // PHP no parsea multipart en un PUT real: se envía POST con _method=PUT.
+        transform((values) => ({ ...values, _method: 'PUT' }));
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,
@@ -56,18 +58,15 @@ export default function ImageFormEditor({ section }: Props) {
                 </div>
 
                 <div className="flex justify-center p-6">
-                    <div className="aspect-[3/4] w-full max-w-sm overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
-                        <div className="h-full w-full [&_img]:!h-full [&_img]:!w-full [&_img]:!rounded-none [&_img]:!object-cover [&>*]:!h-full [&>*]:!w-full">
-                            <Upload
-                                value={data.content.imagen}
-                                onFileChange={(file) =>
-                                    setData('content', { imagen: file })
-                                }
-                                accept="image/*"
-                                previewClassName="!w-full !h-full !object-cover !rounded-none !border-0 !bg-transparent"
-                            />
-                        </div>
-                    </div>
+                    <FramedUpload
+                        spec="about.formImage"
+                        value={data.content.imagen}
+                        onChange={(file) =>
+                            setData('content', { imagen: file })
+                        }
+                        className="aspect-[3/4] w-full max-w-sm"
+                        hintClassName="max-w-sm"
+                    />
                 </div>
             </div>
 

@@ -15,7 +15,7 @@ export default function BannerIndexEditor({ section }: Props) {
     const rawContent = section.content?.content as BannerIndexContent;
     const rawBanner = rawContent?.banner;
 
-    const { data, setData, put, processing } = useForm<{
+    const { data, setData, post, processing, transform } = useForm<{
         content: BannerIndexContent;
     }>({
         content: {
@@ -35,7 +35,9 @@ export default function BannerIndexEditor({ section }: Props) {
         });
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(
+        // PHP no parsea multipart en un PUT real: se envía POST con _method=PUT.
+        transform((values) => ({ ...values, _method: 'PUT' }));
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,
@@ -52,6 +54,7 @@ export default function BannerIndexEditor({ section }: Props) {
         <form onSubmit={handleSubmit} className="mx-auto max-w-4xl space-y-6">
             {/* Banner Principal Unificado */}
             <ResponsiveBannerEditor
+                spec="blog.banner"
                 title="Banner principal"
                 description="Hero principal de la vista."
                 allowedType="image"

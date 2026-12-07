@@ -1,6 +1,6 @@
 'use client';
 
-import SingleImageEditor from './SingleImageEditor';
+import { useImageSpec } from '@/components/custom-ui/image-spec/useImageSpec';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ContentSectionProps as Props } from '@/types/content/content';
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
+import SingleImageEditor from './SingleImageEditor';
 
 const DEFAULT_IMAGE = 'https://placehold.co/600x600/f1f5f9/94a3b8?text=Imagen';
 
@@ -33,6 +34,7 @@ function SocialImageUpload({
     onChange: (file: File) => void;
 }) {
     const inputRef = useRef<HTMLInputElement>(null);
+    const { check, accept } = useImageSpec('footer.social', { notify: true });
     const preview =
         value instanceof File
             ? URL.createObjectURL(value)
@@ -42,11 +44,11 @@ function SocialImageUpload({
             <input
                 ref={inputRef}
                 type="file"
-                accept="image/*"
+                accept={accept ?? 'image/*'}
                 className="hidden"
-                onChange={(e) => {
+                onChange={async (e) => {
                     const file = e.target.files?.[0];
-                    if (file) onChange(file);
+                    if (file && (await check(file))) onChange(file);
                 }}
             />
             <button
@@ -76,7 +78,7 @@ export default function CombinedFooterEditor({ section }: Props) {
         socials?: SocialItem[];
     };
 
-    const { data, setData, put, processing, transform } = useForm<{
+    const { data, setData, post, processing, transform } = useForm<{
         content: CombinedContent;
     }>({
         content: {
@@ -92,6 +94,7 @@ export default function CombinedFooterEditor({ section }: Props) {
     });
 
     transform((values) => ({
+        _method: 'PUT',
         content: {
             items: values.content.promotions,
             socials: values.content.socials,
@@ -173,7 +176,7 @@ export default function CombinedFooterEditor({ section }: Props) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,

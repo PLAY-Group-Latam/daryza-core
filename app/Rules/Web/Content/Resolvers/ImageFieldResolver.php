@@ -16,8 +16,9 @@ class ImageFieldResolver
 
     public function resolve(string $key, mixed $val): array
     {
+        // Archivo: lo valida ContentImageProfiles.
         if ($val instanceof UploadedFile) {
-            return [$key => ['nullable', 'image', 'max:5120']];
+            return [];
         }
 
         return [$key => ['nullable', 'string']];

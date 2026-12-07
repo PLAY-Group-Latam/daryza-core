@@ -106,9 +106,8 @@ export function ImageButton({ editor, uploadImage }: ImageButtonProps) {
         }
 
         if (file.size > MAX_INLINE_IMAGE_BYTES) {
-            const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
             toast.error(
-                `La imagen pesa ${sizeMb}MB. Máximo ${MAX_INLINE_IMAGE_MB}MB para el editor.`,
+                `No se puede subir la imagen porque pesa más de lo permitido (máx. ${MAX_INLINE_IMAGE_MB} MB).`,
             );
             e.currentTarget.value = '';
             return;

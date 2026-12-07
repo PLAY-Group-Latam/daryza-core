@@ -169,6 +169,8 @@ function SlideCard({
                                 <Monitor size={12} /> Imagen Desktop
                             </Label>
                             <Upload
+                                spec="home.banner"
+                                variant="desktop"
                                 value={slide.src_desktop}
                                 onFileChange={(file) =>
                                     set({ src_desktop: file })
@@ -184,6 +186,8 @@ function SlideCard({
                                 <Smartphone size={12} /> Imagen Mobile
                             </Label>
                             <Upload
+                                spec="home.banner"
+                                variant="mobile"
                                 value={slide.src_mobile}
                                 onFileChange={(file) =>
                                     set({ src_mobile: file })
@@ -226,6 +230,8 @@ function SlideCard({
                                     <Monitor size={12} /> Imagen Desktop
                                 </Label>
                                 <Upload
+                                    spec="home.banner"
+                                    variant="desktop"
                                     value={slide.src_desktop}
                                     onFileChange={(file) =>
                                         set({ src_desktop: file })
@@ -241,6 +247,8 @@ function SlideCard({
                                     <Smartphone size={12} /> Imagen Mobile
                                 </Label>
                                 <Upload
+                                    spec="home.banner"
+                                    variant="mobile"
                                     value={slide.src_mobile}
                                     onFileChange={(file) =>
                                         set({ src_mobile: file })
@@ -278,7 +286,7 @@ function SlideCard({
 // ── Editor principal ──────────────────────────────────────────────────────────
 export default function BannerDinamicoEditor({ section }: ContentSectionProps) {
     const raw = section.content?.content;
-    const { data, setData, put, processing } = useForm<{
+    const { data, setData, post, processing, transform } = useForm<{
         content: BannerContentSlides;
     }>({
         content: normalize(raw),
@@ -330,7 +338,9 @@ export default function BannerDinamicoEditor({ section }: ContentSectionProps) {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
-        put(
+        // PHP no parsea multipart en un PUT real: se envía POST con _method=PUT.
+        transform((values) => ({ ...values, _method: 'PUT' }));
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,

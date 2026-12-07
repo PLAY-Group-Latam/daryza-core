@@ -381,6 +381,7 @@ export default function Create() {
                                                         field.onChange
                                                     }
                                                     previewClassName="h-40 w-full"
+                                                    spec="jobs.offer"
                                                     accept="image/*"
                                                     placeholder="Subir imagen de la oferta"
                                                 />

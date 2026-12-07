@@ -1,5 +1,7 @@
 'use client';
 
+import { ImageSpecHint } from '@/components/custom-ui/image-spec/ImageSpecHint';
+import { useImageSpec } from '@/components/custom-ui/image-spec/useImageSpec';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { ContentSectionProps as Props } from '@/types/content/content';
@@ -17,6 +19,9 @@ function LogoUpload({
     onChange: (file: File) => void;
 }) {
     const inputRef = useRef<HTMLInputElement>(null);
+    const { check, accept } = useImageSpec('footer.logoFooter', {
+        notify: true,
+    });
     const preview =
         value instanceof File ? URL.createObjectURL(value) : (value ?? null);
 
@@ -25,11 +30,11 @@ function LogoUpload({
             <input
                 ref={inputRef}
                 type="file"
-                accept="image/*"
+                accept={accept ?? 'image/*'}
                 className="hidden"
-                onChange={(e) => {
+                onChange={async (e) => {
                     const file = e.target.files?.[0];
-                    if (file) onChange(file);
+                    if (file && (await check(file))) onChange(file);
                 }}
             />
             <button
@@ -66,7 +71,7 @@ function LogoUpload({
                             Subir logo
                         </span>
                         <span className="text-[10px] text-slate-400">
-                            PNG, SVG, WEBP recomendado
+                            PNG, SVG, WEBP
                         </span>
                     </div>
                 )}
@@ -78,7 +83,7 @@ function LogoUpload({
 export default function LogoFooterEditor({ section }: Props) {
     const rawContent = section.content?.content as LogoContent;
 
-    const { data, setData, put, processing } = useForm<{
+    const { data, setData, post, processing, transform } = useForm<{
         content: LogoContent;
     }>({
         content: { image: rawContent?.image ?? null },
@@ -86,7 +91,9 @@ export default function LogoFooterEditor({ section }: Props) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(
+        // PHP no parsea multipart en un PUT real: se envía POST con _method=PUT.
+        transform((values) => ({ ...values, _method: 'PUT' }));
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,
@@ -121,36 +128,10 @@ export default function LogoFooterEditor({ section }: Props) {
                 </div>
 
                 <div className="space-y-6 p-8">
-                    {/* Especificaciones */}
-                    <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-                        <p className="text-xs font-semibold text-slate-600">
-                            Especificaciones recomendadas
-                        </p>
-                        <div className="grid grid-cols-3 gap-3">
-                            {[
-                                { label: 'Ancho máximo', value: '180px' },
-                                { label: 'Alto máximo', value: '40px' },
-                                { label: 'Formato', value: 'PNG · SVG · WEBP' },
-                            ].map(({ label, value }) => (
-                                <div
-                                    key={label}
-                                    className="flex flex-col gap-0.5"
-                                >
-                                    <span className="text-[9px] font-semibold tracking-widest text-slate-400 uppercase">
-                                        {label}
-                                    </span>
-                                    <span className="text-xs font-medium text-slate-700">
-                                        {value}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                        <p className="text-[10px] text-slate-400">
-                            Se recomienda versión en blanco o clara del logo,
-                            con fondo transparente, para contrastar con el fondo
-                            oscuro del footer.
-                        </p>
-                    </div>
+                    <ImageSpecHint
+                        spec="footer.logoFooter"
+                        className="max-w-lg"
+                    />
 
                     {/* Upload */}
                     <div>

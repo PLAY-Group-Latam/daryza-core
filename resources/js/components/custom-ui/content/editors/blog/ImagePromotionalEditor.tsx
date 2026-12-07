@@ -1,6 +1,5 @@
 'use client';
 
-import SingleImageEditor from './SingleImageEditor';
 import { Button } from '@/components/ui/button';
 import { ContentSectionProps as Props } from '@/types/content/content';
 import {
@@ -10,11 +9,12 @@ import {
 import { useForm } from '@inertiajs/react';
 import { ImagePlus, Plus, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import SingleImageEditor from './SingleImageEditor';
 
 export default function ImagePromotionalEditor({ section }: Props) {
     const rawContent = section.content?.content as ImagePromotionalContent;
 
-    const { data, setData, put, processing } = useForm<{
+    const { data, setData, post, processing, transform } = useForm<{
         content: ImagePromotionalContent;
     }>({
         content: {
@@ -51,7 +51,9 @@ export default function ImagePromotionalEditor({ section }: Props) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(
+        // PHP no parsea multipart en un PUT real: se envía POST con _method=PUT.
+        transform((values) => ({ ...values, _method: 'PUT' }));
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,

@@ -12,7 +12,7 @@ import ResponsiveBannerEditor from '@/components/custom-ui/content/ResponsiveBan
 export default function CartEditor({ section }: Props) {
     const rawContent = section.content?.content as BannerContentAll;
 
-    const { data, setData, put, processing } = useForm<{
+    const { data, setData, post, processing, transform } = useForm<{
         content: BannerContentAll;
     }>({
         content: {
@@ -25,7 +25,9 @@ export default function CartEditor({ section }: Props) {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
-        put(
+        // PHP no parsea multipart en un PUT real: se envía POST con _method=PUT.
+        transform((values) => ({ ...values, _method: 'PUT' }));
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,
@@ -45,6 +47,7 @@ export default function CartEditor({ section }: Props) {
           - Input para la URL
       */}
             <ResponsiveBannerEditor
+                spec="system.banner"
                 title="Banner Principal"
                 description="Este banner aparecerá en la página del carrito."
                 data={{

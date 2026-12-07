@@ -25,7 +25,7 @@ export interface NewsLetterContent {
 }
 
 export default function NewsLetterEditor({ section }: Props) {
-   const rawContent = section.content?.content as NewsLetterContent;
+    const rawContent = section.content?.content as NewsLetterContent;
 
     const { data, setData, put, processing } = useForm<{
         content: NewsLetterContent;

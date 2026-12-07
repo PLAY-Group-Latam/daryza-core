@@ -1,5 +1,7 @@
 'use client';
 
+import { ImageSpecHint } from '@/components/custom-ui/image-spec/ImageSpecHint';
+import { useImageSpec } from '@/components/custom-ui/image-spec/useImageSpec';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,6 +23,7 @@ function SocialImageUpload({
     onChange: (file: File) => void;
 }) {
     const inputRef = useRef<HTMLInputElement>(null);
+    const { check, accept } = useImageSpec('footer.social', { notify: true });
     const preview =
         value instanceof File ? URL.createObjectURL(value) : (value ?? null);
 
@@ -29,11 +32,11 @@ function SocialImageUpload({
             <input
                 ref={inputRef}
                 type="file"
-                accept="image/*"
+                accept={accept ?? 'image/*'}
                 className="hidden"
-                onChange={(e) => {
+                onChange={async (e) => {
                     const file = e.target.files?.[0];
-                    if (file) onChange(file);
+                    if (file && (await check(file))) onChange(file);
                 }}
             />
             <button
@@ -70,7 +73,7 @@ function SocialImageUpload({
 export default function SocialsEditor({ section }: Props) {
     const rawContent = section.content?.content as SocialsContent;
 
-    const { data, setData, put, processing } = useForm<{
+    const { data, setData, post, processing, transform } = useForm<{
         content: SocialsContent;
     }>({
         content: {
@@ -126,7 +129,9 @@ export default function SocialsEditor({ section }: Props) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(
+        // PHP no parsea multipart en un PUT real: se envía POST con _method=PUT.
+        transform((values) => ({ ...values, _method: 'PUT' }));
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,
@@ -204,6 +209,7 @@ export default function SocialsEditor({ section }: Props) {
 
                 {/* Lista */}
                 <div className="space-y-2 p-8">
+                    <ImageSpecHint spec="footer.social" className="max-w-lg" />
                     <div className="mb-4 flex items-center justify-between">
                         <Label className="text-[9px] font-semibold tracking-widest text-slate-400 uppercase">
                             Redes ({data.content.socials.length})

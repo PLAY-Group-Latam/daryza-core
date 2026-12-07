@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 export default function CheckoutEditor({ section }: Props) {
     const rawContent = section.content?.content as BannerContentAll;
 
-    const { data, setData, put, processing } = useForm<{
+    const { data, setData, post, processing, transform } = useForm<{
         content: BannerContentAll;
     }>({
         content: {
@@ -24,7 +24,9 @@ export default function CheckoutEditor({ section }: Props) {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
-        put(
+        // PHP no parsea multipart en un PUT real: se envía POST con _method=PUT.
+        transform((values) => ({ ...values, _method: 'PUT' }));
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,
@@ -39,6 +41,7 @@ export default function CheckoutEditor({ section }: Props) {
     return (
         <form onSubmit={handleSubmit} className="mx-auto max-w-6xl space-y-6">
             <ResponsiveBannerEditor
+                spec="system.banner"
                 title="Banner Principal"
                 description="Este banner aparecerá en la pantalla de finalización de compra."
                 data={{

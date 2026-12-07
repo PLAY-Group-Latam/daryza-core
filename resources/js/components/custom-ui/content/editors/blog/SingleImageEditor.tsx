@@ -1,5 +1,7 @@
 'use client';
 
+import { ImageSpecHint } from '@/components/custom-ui/image-spec/ImageSpecHint';
+import { useImageSpec } from '@/components/custom-ui/image-spec/useImageSpec';
 import { Input } from '@/components/ui/input';
 import { ImagePlus } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
@@ -9,7 +11,10 @@ interface SingleImageEditorProps {
     description?: string;
     data: { src_desktop: File | string | null; link_url: string };
     onChange: (
-        updates: Partial<{ src_desktop: File | string | null; link_url: string }>,
+        updates: Partial<{
+            src_desktop: File | string | null;
+            link_url: string;
+        }>,
     ) => void;
 }
 
@@ -20,6 +25,7 @@ export default function SingleImageEditor({
     onChange,
 }: SingleImageEditorProps) {
     const inputRef = useRef<HTMLInputElement>(null);
+    const { check, accept } = useImageSpec('blog.promo', { notify: true });
 
     const preview = useMemo(
         () =>
@@ -50,11 +56,12 @@ export default function SingleImageEditor({
             <input
                 ref={inputRef}
                 type="file"
-                accept="image/*"
+                accept={accept ?? 'image/*'}
                 className="hidden"
-                onChange={(e) => {
+                onChange={async (e) => {
                     const file = e.target.files?.[0];
-                    if (file) onChange({ src_desktop: file });
+                    if (file && (await check(file)))
+                        onChange({ src_desktop: file });
                     e.target.value = '';
                 }}
             />
@@ -73,7 +80,9 @@ export default function SingleImageEditor({
                 ) : (
                     <div className="flex flex-col items-center gap-2 text-slate-400">
                         <ImagePlus size={32} strokeWidth={1.5} />
-                        <span className="text-sm font-medium">Subir imagen</span>
+                        <span className="text-sm font-medium">
+                            Subir imagen
+                        </span>
                     </div>
                 )}
                 {preview && (
@@ -84,6 +93,8 @@ export default function SingleImageEditor({
                     </div>
                 )}
             </button>
+
+            <ImageSpecHint spec="blog.promo" />
 
             <Input
                 value={data.link_url}

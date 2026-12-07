@@ -1,6 +1,6 @@
 'use client';
 
-import { Upload } from '@/components/custom-ui/upload';
+import { FramedUpload } from '@/components/custom-ui/image-spec/FramedUpload';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,37 +19,12 @@ const DEFAULT_YEAR = (): HistoryYear => ({
 
 // ─── Upload con aspect ratio fijo ─────────────────────────────────────────────
 
-function UploadFixed({
-    value,
-    onChange,
-    className,
-}: {
-    value: File | string | null;
-    onChange: (f: File | string | null) => void;
-    className?: string;
-}) {
-    return (
-        <div
-            className={`overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50 ${className ?? ''}`}
-        >
-            <div className="h-full w-full [&_img]:!h-full [&_img]:!w-full [&_img]:!rounded-none [&_img]:!object-cover [&>*]:!h-full [&>*]:!w-full">
-                <Upload
-                    value={value}
-                    onFileChange={onChange}
-                    accept="image/*"
-                    previewClassName="!w-full !h-full !object-cover !rounded-none !border-0 !bg-transparent"
-                />
-            </div>
-        </div>
-    );
-}
-
 // ─── Editor principal ─────────────────────────────────────────────────────────
 
 export default function OurHistoryEditor({ section }: Props) {
     const rawContent = section.content?.content as OurHistoryContent;
 
-    const { data, setData, put, processing } = useForm<{
+    const { data, setData, post, processing, transform } = useForm<{
         content: OurHistoryContent;
     }>({
         content: {
@@ -89,7 +64,9 @@ export default function OurHistoryEditor({ section }: Props) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(
+        // PHP no parsea multipart en un PUT real: se envía POST con _method=PUT.
+        transform((values) => ({ ...values, _method: 'PUT' }));
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,
@@ -247,7 +224,8 @@ export default function OurHistoryEditor({ section }: Props) {
                                     <Label className="text-[9px] font-semibold tracking-widest text-slate-400 uppercase">
                                         Imagen
                                     </Label>
-                                    <UploadFixed
+                                    <FramedUpload
+                                        spec="about.history"
                                         key={activeTab}
                                         value={activeYear.imagen}
                                         onChange={(file) =>

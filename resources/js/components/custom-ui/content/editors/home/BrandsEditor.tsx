@@ -1,5 +1,6 @@
 'use client';
 
+import { ImageSpecHint } from '@/components/custom-ui/image-spec/ImageSpecHint';
 import { Upload } from '@/components/custom-ui/upload';
 import { Button } from '@/components/ui/button';
 import { useForm } from '@inertiajs/react';
@@ -27,7 +28,7 @@ export default function BrandsEditor({ section }: Props) {
               }))
             : [];
 
-    const { data, setData, processing, put, transform } = useForm({
+    const { data, setData, processing, post, transform } = useForm({
         brands: initialContent as BrandItemWithId[],
     });
 
@@ -58,6 +59,7 @@ export default function BrandsEditor({ section }: Props) {
 
         // 1. Ahora 'transform' ya existe porque lo extrajimos del useForm
         transform((data) => ({
+            _method: 'PUT',
             content: {
                 // 2. Tipamos rest como 'any' o 'BrandItem' para evitar el error de binding
                 brands: data.brands.map(
@@ -67,7 +69,7 @@ export default function BrandsEditor({ section }: Props) {
         }));
 
         // 3. Enviamos
-        put(
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,
@@ -98,6 +100,7 @@ export default function BrandsEditor({ section }: Props) {
                 </div>
 
                 <div className="space-y-6 p-8">
+                    <ImageSpecHint spec="home.brand" className="max-w-md" />
                     {data.brands.length === 0 ? (
                         <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-slate-200 py-16 text-center">
                             <p className="text-sm font-medium text-slate-400">
@@ -122,6 +125,8 @@ export default function BrandsEditor({ section }: Props) {
                                     </button>
 
                                     <Upload
+                                        spec="home.brand"
+                                        hideHint
                                         value={brand.image}
                                         onFileChange={(file) =>
                                             updateBrand(brand.tempId, file)

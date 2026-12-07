@@ -1,5 +1,7 @@
 'use client';
 
+import { ImageSpecHint } from '@/components/custom-ui/image-spec/ImageSpecHint';
+import { useImageSpec } from '@/components/custom-ui/image-spec/useImageSpec';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -32,6 +34,7 @@ function IconUpload({
     onChange: (file: File) => void;
 }) {
     const inputRef = useRef<HTMLInputElement>(null);
+    const { check, accept } = useImageSpec('home.attribute', { notify: true });
 
     const preview =
         value instanceof File ? URL.createObjectURL(value) : (value ?? null);
@@ -41,11 +44,11 @@ function IconUpload({
             <input
                 ref={inputRef}
                 type="file"
-                accept="image/*"
+                accept={accept ?? 'image/*'}
                 className="hidden"
-                onChange={(e) => {
+                onChange={async (e) => {
                     const file = e.target.files?.[0];
-                    if (file) onChange(file);
+                    if (file && (await check(file))) onChange(file);
                 }}
             />
             <button
@@ -91,7 +94,7 @@ export default function AtributosEditor({ section }: Props) {
         ? rawContent
         : { items: DEFAULT_ITEMS };
 
-    const { data, setData, put, processing } = useForm<{
+    const { data, setData, post, processing, transform } = useForm<{
         content: AtributosContent;
     }>({
         content: initialContent,
@@ -105,7 +108,9 @@ export default function AtributosEditor({ section }: Props) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(
+        // PHP no parsea multipart en un PUT real: se envía POST con _method=PUT.
+        transform((values) => ({ ...values, _method: 'PUT' }));
+        post(
             `/content/update/${section.page.slug}/${section.type}/${section.id}`,
             {
                 forceFormData: true,
@@ -184,6 +189,7 @@ export default function AtributosEditor({ section }: Props) {
 
                 {/* Items editor */}
                 <div className="space-y-3 p-8">
+                    <ImageSpecHint spec="home.attribute" className="max-w-lg" />
                     {items.map((item, index) => (
                         <div
                             key={item.id}

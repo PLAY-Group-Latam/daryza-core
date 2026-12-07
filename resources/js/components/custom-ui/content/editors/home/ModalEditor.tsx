@@ -101,12 +101,10 @@ export default function ModalEditor({ section }: Props) {
                             <label className="text-sm font-semibold text-slate-800">
                                 Imagen del Modal
                             </label>
-                            <span className="text-xs font-medium text-slate-400">
-                                Sugerido: 800x600px
-                            </span>
                         </div>
 
                         <Upload
+                            spec="home.modal"
                             value={data.content.image}
                             onFileChange={(file) => {
                                 updateField('image', file);

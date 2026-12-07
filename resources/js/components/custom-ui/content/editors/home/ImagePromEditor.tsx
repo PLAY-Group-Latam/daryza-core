@@ -72,6 +72,7 @@ export default function ImagenPromocionalEditor({ section }: Props) {
     return (
         <form onSubmit={handleSubmit} className="mx-auto max-w-4xl space-y-6">
             <ResponsiveBannerEditor
+                spec="home.promoImage"
                 title={`Configuración de ${section.name}`}
                 description="Imagen promocional en la vista de inicio."
                 allowedType="image"

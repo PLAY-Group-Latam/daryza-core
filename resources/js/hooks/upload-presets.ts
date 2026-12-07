@@ -121,7 +121,7 @@ export function validateFile(
 
   const sizeMB = file.size / (1024 * 1024);
   if (sizeMB > limit) {
-    return `El archivo pesa ${sizeMB.toFixed(1)} MB. Máximo: ${limit} MB.`;
+    return `No se puede subir el archivo porque pesa más de lo permitido (máx. ${limit} MB).`;
   }
 
   return null;
