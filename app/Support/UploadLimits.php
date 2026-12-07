@@ -19,7 +19,7 @@ final class UploadLimits
 {
     public const IMAGE_MAX_KB = 2048;
     public const SVG_MAX_KB   = 512;
-    public const VIDEO_MAX_KB = 15360;
+    public const VIDEO_MAX_KB = 20480;
 
     /** Pin global del mapa de distribuidores (se pinta a 40 px). Espejo de PIN_MAX_KB en registry.ts. */
     public const PIN_MAX_KB   = 512;

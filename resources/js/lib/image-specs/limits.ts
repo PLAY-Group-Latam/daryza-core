@@ -11,7 +11,7 @@
  */
 export const IMAGE_MAX_KB = 2048;
 export const SVG_MAX_KB = 512;
-export const VIDEO_MAX_KB = 15360;
+export const VIDEO_MAX_KB = 20480;
 
 /** Peso máximo en KB según el tipo real del archivo. */
 export function maxKBForFile(file: Pick<File, 'name' | 'type'>): number {
