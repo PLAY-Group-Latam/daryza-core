@@ -1,7 +1,7 @@
-import { formatKB } from '@/lib/image-specs/inspect';
 'use client';
 
 import type { Editor } from '@tiptap/react';
+import { formatKB } from '@/lib/image-specs/inspect';
 import { Image as ImageIcon } from 'lucide-react';
 import { useId, useRef, useState, type ChangeEvent } from 'react';
 import { toast } from 'sonner';
