@@ -371,8 +371,8 @@ export default function BlogForm({ categories, blog }: BlogFormProps) {
                                         <Upload
                                             value={field.value}
                                             onFileChange={field.onChange}
-                                            spec="blog.miniature"
-                                            previewClassName="w-full h-36"
+                                            spec="blog.postBanner"
+                                            previewClassName="w-full aspect-[4/1]"
                                         />
                                         {errors.image && (
                                             <p className="text-sm text-red-500">
@@ -392,7 +392,8 @@ export default function BlogForm({ categories, blog }: BlogFormProps) {
                                         <Upload
                                             value={field.value}
                                             onFileChange={field.onChange}
-                                            previewClassName="w-full h-36"
+                                            spec="blog.miniature"
+                                            previewClassName="w-full aspect-[300/191]"
                                         />
                                         {errors.miniature && (
                                             <p className="text-sm text-red-500">

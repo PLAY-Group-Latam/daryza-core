@@ -383,6 +383,7 @@ export function VariantRow({
                     control={control}
                     render={({ field }) => (
                         <UploadMultiple
+                            spec="product.media"
                             value={field.value}
                             onFilesChange={field.onChange}
                             previewClassName="h-24 w-24"

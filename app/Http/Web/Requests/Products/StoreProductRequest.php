@@ -2,6 +2,7 @@
 
 namespace App\Http\Web\Requests\Products;
 
+use App\Rules\Web\ProductMediaFile;
 use App\Http\Web\Support\Products\VariantPayloadValidator;
 use App\Http\Web\Support\Products\PromotionPayloadValidator;
 use App\Models\Products\ProductCategory;
@@ -81,7 +82,7 @@ class StoreProductRequest extends FormRequest
 
             // — Media —
             'variants.*.media'   => ['nullable', 'array'],
-            'variants.*.media.*' => ['file', 'mimes:jpg,jpeg,png,gif,webp,svg,mp4', 'max:10240'],
+            'variants.*.media.*' => ['file', new ProductMediaFile()],
 
             // — Atributos —
             'variants.*.attributes'                      => ['nullable', 'array'],
@@ -146,9 +147,7 @@ class StoreProductRequest extends FormRequest
 
             // — Media —
             'variants.*.media.*.file'    => 'El archivo adjunto no es válido.',
-            'variants.*.media.*.mimes'   => 'Los formatos permitidos son: jpg, jpeg, png, gif, webp, svg, mp4.',
-            'variants.*.media.*.max'     => 'El tamaño máximo por archivo es 10MB.',
-
+            
             // — Atributos —
             'variants.*.attributes.*.attribute_id.required'      => 'El atributo de la variante es obligatorio.',
             'variants.*.attributes.*.attribute_id.exists'        => 'El atributo seleccionado no existe.',

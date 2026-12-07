@@ -5,6 +5,7 @@ import { useImageSpec } from '@/components/custom-ui/image-spec/useImageSpec';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import type { ImageFileReport } from '@/lib/image-specs/types';
 import {
     ContentSectionProps as Props,
     SocialItem,
@@ -18,12 +19,14 @@ import { toast } from 'sonner';
 function SocialImageUpload({
     value,
     onChange,
+    onReport,
 }: {
     value: File | string | null;
     onChange: (file: File) => void;
+    onReport?: (report: ImageFileReport) => void;
 }) {
     const inputRef = useRef<HTMLInputElement>(null);
-    const { check, accept } = useImageSpec('footer.social', { notify: true });
+    const { check, accept } = useImageSpec('footer.social', { onReport });
     const preview =
         value instanceof File ? URL.createObjectURL(value) : (value ?? null);
 
@@ -71,6 +74,9 @@ function SocialImageUpload({
 }
 
 export default function SocialsEditor({ section }: Props) {
+    const [imageReport, setImageReport] = useState<ImageFileReport | null>(
+        null,
+    );
     const rawContent = section.content?.content as SocialsContent;
 
     const { data, setData, post, processing, transform } = useForm<{
@@ -209,7 +215,11 @@ export default function SocialsEditor({ section }: Props) {
 
                 {/* Lista */}
                 <div className="space-y-2 p-8">
-                    <ImageSpecHint spec="footer.social" className="max-w-lg" />
+                    <ImageSpecHint
+                        spec="footer.social"
+                        report={imageReport}
+                        className="max-w-lg"
+                    />
                     <div className="mb-4 flex items-center justify-between">
                         <Label className="text-[9px] font-semibold tracking-widest text-slate-400 uppercase">
                             Redes ({data.content.socials.length})
@@ -252,6 +262,7 @@ export default function SocialsEditor({ section }: Props) {
                             {/* Logo upload */}
                             <SocialImageUpload
                                 value={social.image}
+                                onReport={setImageReport}
                                 onChange={(file) =>
                                     updateSocial(index, { image: file })
                                 }

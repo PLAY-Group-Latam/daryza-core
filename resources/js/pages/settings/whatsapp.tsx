@@ -106,13 +106,14 @@ export default function WhatsappSettings({ setting }: WhatsappSettingProps) {
                         )}
                     </div>
 
-                    <div className="flex max-w-50 flex-col gap-3.5">
+                    <div className="flex max-w-sm flex-col gap-3.5">
                         <Label>Ícono de WhatsApp</Label>
                         <Upload
                             value={data.icon}
                             onFileChange={(file) => setData('icon', file)}
                             accept="image/png,image/jpg,image/jpeg,image/webp,image/svg+xml"
                             placeholder="Subir ícono de WhatsApp"
+                            spec="settings.whatsappIcon"
                             previewClassName="h-36 "
                         />
                         {errors.icon && (

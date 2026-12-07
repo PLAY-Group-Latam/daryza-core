@@ -83,7 +83,8 @@ export default function LogoPinModal({ open, onClose, currentPinUrl }: Props) {
                         <Upload
                             value={data.logo_pin}
                             onFileChange={handleFileChange}
-                            placeholder="Subir imagen (PNG, SVG, JPG, WEBP)"
+                            placeholder="Subir imagen"
+                            spec="distributor.pin"
                             previewClassName="h-36 w-full bg-slate-50 border-dashed border-2"
                         />
 

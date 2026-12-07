@@ -3,6 +3,7 @@
 namespace App\Http\Web\Requests\Blogs;
 
 use App\Enums\OgType;
+use App\Rules\Web\MediaUpload;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -67,13 +68,8 @@ class UpdateBlogRequest extends FormRequest
         'nullable',
         function ($attribute, $value, $fail) {
           if (request()->hasFile($attribute)) {
-            $file = request()->file($attribute);
-            if (!in_array($file->extension(), ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
-              $fail("La $attribute debe ser un archivo válido (jpg, jpeg, png, gif, webp).");
-            }
-            if ($file->getSize() > 5 * 1024 * 1024) {
-              $fail("La $attribute no puede superar los 5MB.");
-            }
+            // Formato y peso: App\Rules\Web\MediaUpload (App\Support\UploadLimits)
+            (new MediaUpload(['jpg', 'jpeg', 'png', 'webp']))->validate($attribute, request()->file($attribute), $fail);
           } elseif (!is_string($value) && $value !== null) {
             $fail("La $attribute debe ser un archivo o URL válido.");
           }
@@ -83,13 +79,7 @@ class UpdateBlogRequest extends FormRequest
         'nullable',
         function ($attribute, $value, $fail) {
           if (request()->hasFile($attribute)) {
-            $file = request()->file($attribute);
-            if (!in_array($file->extension(), ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
-              $fail("La $attribute debe ser un archivo válido (jpg, jpeg, png, gif, webp).");
-            }
-            if ($file->getSize() > 5 * 1024 * 1024) {
-              $fail("La $attribute no puede superar los 5MB.");
-            }
+            (new MediaUpload(['jpg', 'jpeg', 'png', 'webp']))->validate($attribute, request()->file($attribute), $fail);
           } elseif (!is_string($value) && $value !== null) {
             $fail("La $attribute debe ser un archivo o URL válido.");
           }
@@ -136,11 +126,9 @@ class UpdateBlogRequest extends FormRequest
       'metadata.noindex.boolean' => 'El campo noindex debe ser verdadero o falso.',
       'metadata.nofollow.boolean' => 'El campo nofollow debe ser verdadero o falso.',
       'image.file' => 'La imagen debe ser un archivo válido.',
-      'image.mimes' => 'La imagen debe ser jpg, jpeg, png, gif o webp.',
-      'image.max' => 'La imagen no puede superar los 5MB.',
       'miniature.file' => 'La miniatura debe ser un archivo válido.',
       'miniature.mimes' => 'La miniatura debe ser jpg, jpeg, png, gif o webp.',
-      'miniature.max' => 'La miniatura no puede superar los 5MB.',
+      'miniature.max' => 'La miniatura no puede superar los 2MB.',
     ];
   }
 }

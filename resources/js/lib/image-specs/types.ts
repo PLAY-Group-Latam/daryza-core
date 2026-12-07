@@ -4,8 +4,8 @@
  * Una `ImageSpec` describe qué se espera de un campo de imagen (formatos, peso y
  * medidas por variante). Es PURA configuración: no depende de React. La UI
  * (`ImageSpecHint`, `Upload`) y la validación en cliente (`inspectImageFile`)
- * la consumen; el backend replica los límites duros en
- * `App\Rules\Web\Content\ContentImageProfiles`.
+ * la consumen. Los pesos máximos duros están en `limits.ts` (espejo de
+ * `App\Support\UploadLimits` en el backend).
  */
 
 export type ImageFormat = 'jpg' | 'jpeg' | 'png' | 'webp' | 'svg' | 'gif';
@@ -37,8 +37,8 @@ export interface ImageSpec {
     formats: readonly ImageFormat[];
     /** Peso recomendable en KB: por encima solo se advierte. */
     recommendedKB: number;
-    /** Peso máximo en KB: por encima se bloquea (espejo del backend). */
-    maxKB: number;
+    /** Peso máximo en KB propio del campo; si falta aplica el máximo general de `limits.ts`. */
+    maxKB?: number;
     /** Medidas recomendadas por variante. */
     variants: Partial<Record<ImageVariantName, ImageVariantSpec>>;
 }

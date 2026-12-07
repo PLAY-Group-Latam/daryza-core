@@ -1,8 +1,11 @@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { formatKB } from '@/lib/image-specs/inspect';
+import { maxKBForFile } from '@/lib/image-specs/limits';
 import { cn } from '@/lib/utils';
 import { Trash2Icon, UploadIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 interface UploadProps {
     onFileChange?: (file: File | null) => void;
@@ -35,6 +38,14 @@ export function UploadImageForm({
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0] ?? null;
         if (file) {
+            const maxKB = maxKBForFile(file);
+            if (file.size / 1024 > maxKB) {
+                toast.error(
+                    `No se puede subir la imagen porque pesa más de lo permitido (máx. ${formatKB(maxKB)}). Tu archivo pesa ${formatKB(file.size / 1024)}.`,
+                );
+                e.target.value = '';
+                return;
+            }
             setPreview(URL.createObjectURL(file));
             onFileChange?.(file);
         }

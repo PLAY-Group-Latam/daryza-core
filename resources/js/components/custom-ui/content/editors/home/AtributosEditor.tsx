@@ -5,6 +5,7 @@ import { useImageSpec } from '@/components/custom-ui/image-spec/useImageSpec';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import type { ImageFileReport } from '@/lib/image-specs/types';
 import {
     AtributoItem,
     AtributosContent,
@@ -12,7 +13,7 @@ import {
 } from '@/types/content/content';
 import { useForm } from '@inertiajs/react';
 import { ImagePlus, LayoutGrid, Save } from 'lucide-react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 const DEFAULT_ITEMS: AtributoItem[] = [
@@ -29,12 +30,14 @@ const DEFAULT_ITEMS: AtributoItem[] = [
 function IconUpload({
     value,
     onChange,
+    onReport,
 }: {
     value: File | string | null;
     onChange: (file: File) => void;
+    onReport?: (report: ImageFileReport) => void;
 }) {
     const inputRef = useRef<HTMLInputElement>(null);
-    const { check, accept } = useImageSpec('home.attribute', { notify: true });
+    const { check, accept } = useImageSpec('home.attribute', { onReport });
 
     const preview =
         value instanceof File ? URL.createObjectURL(value) : (value ?? null);
@@ -85,6 +88,9 @@ function IconUpload({
 }
 
 export default function AtributosEditor({ section }: Props) {
+    const [imageReport, setImageReport] = useState<ImageFileReport | null>(
+        null,
+    );
     const rawContent = section.content?.content;
 
     const isAtributosContent = (content: any): content is AtributosContent =>
@@ -189,7 +195,11 @@ export default function AtributosEditor({ section }: Props) {
 
                 {/* Items editor */}
                 <div className="space-y-3 p-8">
-                    <ImageSpecHint spec="home.attribute" className="max-w-lg" />
+                    <ImageSpecHint
+                        spec="home.attribute"
+                        report={imageReport}
+                        className="max-w-lg"
+                    />
                     {items.map((item, index) => (
                         <div
                             key={item.id}
@@ -207,6 +217,7 @@ export default function AtributosEditor({ section }: Props) {
                                 </span>
                                 <IconUpload
                                     value={item.icon}
+                                    onReport={setImageReport}
                                     onChange={(file) =>
                                         updateItem(index, { icon: file })
                                     }

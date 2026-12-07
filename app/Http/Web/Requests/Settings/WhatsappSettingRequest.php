@@ -3,6 +3,7 @@
 namespace App\Http\Web\Requests\Settings;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Rules\Web\MediaUpload;
 
 class WhatsappSettingRequest extends FormRequest
 {
@@ -37,7 +38,7 @@ class WhatsappSettingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'icon' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'icon' => ['nullable', 'file', new MediaUpload(['jpg', 'jpeg', 'png', 'svg', 'webp'])],
             'phone' => ['required', 'regex:/^9\d{8}$/'],
             'welcome_message' => ['required', 'string', 'max:1000'],
             'hover_text' => ['required', 'string', 'max:50'],
@@ -47,9 +48,6 @@ class WhatsappSettingRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'icon.image' => 'El ícono debe ser una imagen válida.',
-            'icon.mimes' => 'El ícono debe estar en formato png, jpg, jpeg, webp o svg.',
-            'icon.max' => 'El ícono no debe superar los 2MB.',
             'phone.required' => 'El número de WhatsApp es obligatorio.',
             'phone.regex' => 'El número debe ser de Perú y tener formato 9XXXXXXXX.',
             'welcome_message.required' => 'El mensaje de bienvenida es obligatorio.',

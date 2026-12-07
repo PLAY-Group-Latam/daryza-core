@@ -2,6 +2,8 @@ import { ImageSpecHint } from '@/components/custom-ui/image-spec/ImageSpecHint';
 import { useImageSpec } from '@/components/custom-ui/image-spec/useImageSpec';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { formatKB } from '@/lib/image-specs/inspect';
+import { maxKBForFile } from '@/lib/image-specs/limits';
 import type { ImageSpecKey } from '@/lib/image-specs/registry';
 import type {
     ImageFileReport,
@@ -67,11 +69,26 @@ export function Upload({
 
     const handleChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0] ?? null;
+        if (file && !imageSpec.spec) {
+            // Sin spec (video o campo sin guía): se aplica igualmente el máximo duro por tipo.
+            const maxKB = maxKBForFile(file);
+            if (file.size / 1024 > maxKB) {
+                toast.error(
+                    `No se puede subir el archivo porque pesa más de lo permitido (máx. ${formatKB(maxKB)}). Tu archivo pesa ${formatKB(file.size / 1024)}.`,
+                );
+                e.target.value = '';
+                return;
+            }
+        }
         if (file) {
             const ok = await imageSpec.check(file);
             onReport?.(imageSpec.lastReport.current);
             // Sin guía visible ni callback, avisamos por toast para no fallar en silencio.
-            if (hideHint && !onReport) {
+            if (!ok) {
+                imageSpec.lastReport.current?.issues
+                    .filter((issue) => issue.level === 'error')
+                    .forEach((issue) => toast.error(issue.message));
+            } else if (hideHint && !onReport) {
                 imageSpec.lastReport.current?.issues.forEach((issue) =>
                     issue.level === 'error'
                         ? toast.error(issue.message)

@@ -3,6 +3,7 @@
 namespace App\Http\Web\Requests\Products;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Rules\Web\MediaUpload;
 use Illuminate\Validation\Rule;
 
 class StoreCategoryRequest extends FormRequest
@@ -15,7 +16,7 @@ class StoreCategoryRequest extends FormRequest
             'parent_id' => ['nullable', 'exists:product_categories,id'],
             'order' => ['nullable', 'integer'],
             'is_active' => ['required', 'boolean'],
-            'image' => ['nullable', 'image', 'max:2048'], // opcional, máximo 2MB
+            'image' => ['nullable', 'file', new MediaUpload(['jpg', 'jpeg', 'png', 'webp'])],
         ];
     }
 
@@ -34,8 +35,6 @@ class StoreCategoryRequest extends FormRequest
             'order.integer' => 'El orden debe ser un número entero.',
             'is_active.required' => 'Debes seleccionar si la categoría está activa o no.',
             'is_active.boolean' => 'El valor de activo debe ser verdadero o falso.',
-            'image.image' => 'El archivo debe ser una imagen válida.',
-            'image.max' => 'La imagen no puede superar los 2MB.',
         ];
     }
 

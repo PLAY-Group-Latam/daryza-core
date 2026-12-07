@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { UploadImageForm } from '@/components/uploadImageForm';
+// import { UploadImageForm } from '@/components/uploadImageForm'; // imagen de categoría: sin uso en el store
 import categories from '@/routes/products/categories';
 import { Category, CategorySelect } from '@/types/products/categories';
 import { router } from '@inertiajs/react';
@@ -158,7 +158,7 @@ export default function FormCategory({
                     </div>
                 </div>
 
-                {/* Imagen */}
+                {/* Imagen de portada: comentada porque el store no usa imagen de categoría ni subcategoría.
                 <div className="flex min-w-[200px] flex-col items-center gap-2">
                     <Label className="w-full text-left">
                         Imagen de portada
@@ -174,6 +174,7 @@ export default function FormCategory({
                         )}
                     />
                 </div>
+                */}
             </div>
 
             <div className="flex justify-start">

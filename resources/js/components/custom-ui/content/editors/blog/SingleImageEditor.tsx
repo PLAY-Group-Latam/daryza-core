@@ -3,8 +3,9 @@
 import { ImageSpecHint } from '@/components/custom-ui/image-spec/ImageSpecHint';
 import { useImageSpec } from '@/components/custom-ui/image-spec/useImageSpec';
 import { Input } from '@/components/ui/input';
+import type { ImageFileReport } from '@/lib/image-specs/types';
 import { ImagePlus } from 'lucide-react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 interface SingleImageEditorProps {
     title: string;
@@ -25,7 +26,10 @@ export default function SingleImageEditor({
     onChange,
 }: SingleImageEditorProps) {
     const inputRef = useRef<HTMLInputElement>(null);
-    const { check, accept } = useImageSpec('blog.promo', { notify: true });
+    const [report, setReport] = useState<ImageFileReport | null>(null);
+    const { check, accept } = useImageSpec('blog.promo', {
+        onReport: setReport,
+    });
 
     const preview = useMemo(
         () =>
@@ -94,7 +98,7 @@ export default function SingleImageEditor({
                 )}
             </button>
 
-            <ImageSpecHint spec="blog.promo" />
+            <ImageSpecHint spec="blog.promo" report={report} />
 
             <Input
                 value={data.link_url}

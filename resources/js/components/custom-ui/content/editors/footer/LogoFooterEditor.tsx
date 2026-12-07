@@ -4,24 +4,25 @@ import { ImageSpecHint } from '@/components/custom-ui/image-spec/ImageSpecHint';
 import { useImageSpec } from '@/components/custom-ui/image-spec/useImageSpec';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import type { ImageFileReport } from '@/lib/image-specs/types';
 import { ContentSectionProps as Props } from '@/types/content/content';
 import { LogoContent } from '@/types/content/content-types';
 import { useForm } from '@inertiajs/react';
 import { ImagePlus, Layers, Save } from 'lucide-react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 function LogoUpload({
     value,
     onChange,
+    onReport,
 }: {
     value: File | string | null;
     onChange: (file: File) => void;
+    onReport?: (report: ImageFileReport) => void;
 }) {
     const inputRef = useRef<HTMLInputElement>(null);
-    const { check, accept } = useImageSpec('footer.logoFooter', {
-        notify: true,
-    });
+    const { check, accept } = useImageSpec('footer.logoFooter', { onReport });
     const preview =
         value instanceof File ? URL.createObjectURL(value) : (value ?? null);
 
@@ -81,6 +82,9 @@ function LogoUpload({
 }
 
 export default function LogoFooterEditor({ section }: Props) {
+    const [imageReport, setImageReport] = useState<ImageFileReport | null>(
+        null,
+    );
     const rawContent = section.content?.content as LogoContent;
 
     const { data, setData, post, processing, transform } = useForm<{
@@ -130,6 +134,7 @@ export default function LogoFooterEditor({ section }: Props) {
                 <div className="space-y-6 p-8">
                     <ImageSpecHint
                         spec="footer.logoFooter"
+                        report={imageReport}
                         className="max-w-lg"
                     />
 
@@ -140,6 +145,7 @@ export default function LogoFooterEditor({ section }: Props) {
                         </Label>
                         <LogoUpload
                             value={data.content.image}
+                            onReport={setImageReport}
                             onChange={(file) =>
                                 setData('content', { image: file })
                             }

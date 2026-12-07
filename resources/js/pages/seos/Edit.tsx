@@ -145,7 +145,8 @@ export default function SeoEdit({ seo }: { seo: Seo }) {
                                     <Label>OG Image</Label>
                                     <Upload 
                                         value={seo.og_image} 
-                                        onFileChange={(file) => form.setData('og_image', file)} 
+                                        onFileChange={(file) => form.setData('og_image', file)}
+                                        spec="seo.ogImage"
                                         previewClassName="aspect-[1.91/1] w-full rounded-lg border-2 border-dashed"
                                     />
                                 </div>

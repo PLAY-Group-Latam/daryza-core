@@ -3,6 +3,7 @@
 namespace App\Http\Web\Requests\Products;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Rules\Web\MediaUpload;
 
 class StoreBrandRequest extends FormRequest
 {
@@ -20,8 +21,7 @@ class StoreBrandRequest extends FormRequest
             'image' => [
     'nullable',
     'file',
-    'mimes:jpg,jpeg,png,svg,webp',
-    'max:1024',
+    new MediaUpload(['jpg', 'jpeg', 'png', 'svg', 'webp']),
 ],
         ];
     }
@@ -29,8 +29,6 @@ class StoreBrandRequest extends FormRequest
    public function messages(): array
 {
     return [
-        'image.mimes' => 'El archivo debe ser JPG, JPEG, PNG, SVG o WEBP.',
-        'image.max' => 'El archivo no debe pesar más de 1 MB.',
     ];
 }
 }

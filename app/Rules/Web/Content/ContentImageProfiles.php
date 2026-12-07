@@ -2,15 +2,16 @@
 
 namespace App\Rules\Web\Content;
 
+use App\Rules\Web\MediaUpload;
 use Illuminate\Http\UploadedFile;
 
 /**
  * Perfiles de subida de archivos de "Contenido General".
  *
- * ÚNICA fuente de verdad de formatos y peso máximo en el backend para el CMS de
- * contenido. Los valores `max_kb` son límites DUROS (la request se rechaza); el
- * peso *recomendado* vive en el Admin (resources/js/lib/image-specs/registry.ts)
- * y solo genera advertencias. Mantener ambos archivos sincronizados.
+ * Define los FORMATOS permitidos por perfil. El peso máximo ya no depende del perfil:
+ * lo fija el tipo de archivo en {@see \App\Support\UploadLimits} (imagen 2 MB, SVG 512 KB,
+ * video 15 MB). El peso *recomendado* vive en el Admin
+ * (resources/js/lib/image-specs/registry.ts) y solo genera advertencias.
  *
  * ALCANCE: solo lo consume {@see ContentRule}, que únicamente se usa en
  * App\Http\Web\Requests\Content\ContentRequest (PUT /content/update/...).
@@ -24,13 +25,13 @@ final class ContentImageProfiles
     public const ICON    = 'icon';     // logos, íconos, redes, bancos, marcas
     public const VIDEO   = 'video';    // video de slide / intro
 
-    /** @var array<string, array{mimes: string[], max_kb: int}> */
+    /** @var array<string, array{mimes: string[]}> */
     public const PROFILES = [
-        self::HERO    => ['mimes' => ['jpg', 'jpeg', 'png', 'webp'],        'max_kb' => 2048],
-        self::CONTENT => ['mimes' => ['jpg', 'jpeg', 'png', 'webp'],        'max_kb' => 1536],
-        self::MODAL   => ['mimes' => ['jpg', 'jpeg', 'png', 'webp'],        'max_kb' => 1024],
-        self::ICON    => ['mimes' => ['jpg', 'jpeg', 'png', 'webp', 'svg'], 'max_kb' => 512],
-        self::VIDEO   => ['mimes' => ['mp4', 'webm'],                       'max_kb' => 15360],
+        self::HERO    => ['mimes' => ['jpg', 'jpeg', 'png', 'webp']],
+        self::CONTENT => ['mimes' => ['jpg', 'jpeg', 'png', 'webp']],
+        self::MODAL   => ['mimes' => ['jpg', 'jpeg', 'png', 'webp']],
+        self::ICON    => ['mimes' => ['jpg', 'jpeg', 'png', 'webp', 'svg']],
+        self::VIDEO   => ['mimes' => ['mp4', 'webm']],
     ];
 
     /**
@@ -95,8 +96,7 @@ final class ContentImageProfiles
         return [
             'nullable',
             'file',
-            'mimes:' . implode(',', $config['mimes']),
-            'max:' . $config['max_kb'],
+            new MediaUpload($config['mimes']),
         ];
     }
 

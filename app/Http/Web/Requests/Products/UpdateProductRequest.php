@@ -2,6 +2,7 @@
 
 namespace App\Http\Web\Requests\Products;
 
+use App\Rules\Web\ProductMediaFile;
 use App\Http\Web\Support\Products\VariantPayloadValidator;
 use App\Http\Web\Support\Products\PromotionPayloadValidator;
 use App\Models\Products\ProductCategory;
@@ -105,7 +106,7 @@ class UpdateProductRequest extends FormRequest
       // Las existentes llegan como array con file_path
       // ======================
       'variants.*.media'             => ['nullable', 'array'],
-      'variants.*.media.*'           => ['nullable'],           // acepta File o array
+      'variants.*.media.*'           => ['nullable', new ProductMediaFile()],           // acepta File o array
       'variants.*.media.*.file_path' => ['nullable', 'string'], // para las existentes
       'variants.*.media.*.position'  => ['nullable', 'integer'],
 

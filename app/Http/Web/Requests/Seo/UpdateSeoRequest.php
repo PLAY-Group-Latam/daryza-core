@@ -3,7 +3,7 @@
 namespace App\Http\Web\Requests\Seo;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\UploadedFile;
+use App\Rules\Web\MediaUpload;
 
 class UpdateSeoRequest extends FormRequest
 {
@@ -27,22 +27,7 @@ class UpdateSeoRequest extends FormRequest
             // Imagen para SEO (GCS)
             'og_image'         => [
                 'nullable',
-                function ($attribute, $value, $fail) {
-                    // Validamos solo si es un archivo nuevo
-                    if ($value instanceof UploadedFile) {
-                        $maxSize = 1024; // 1MB
-                        $extension = strtolower($value->getClientOriginalExtension());
-                        $allowed = ['jpg', 'jpeg', 'png', 'webp'];
-
-                        if (!in_array($extension, $allowed)) {
-                            $fail('La imagen debe ser: jpg, jpeg, png o webp.');
-                        }
-
-                        if ($value->getSize() > $maxSize * 1024) {
-                            $fail('La imagen no debe pesar más de 1MB.');
-                        }
-                    }
-                }
+                new MediaUpload(['jpg', 'jpeg', 'png', 'webp']), // solo valida archivos nuevos
             ],
 
             // Robots / Indexación
@@ -57,7 +42,6 @@ class UpdateSeoRequest extends FormRequest
         return [
             'meta_title.max' => 'El título meta no debe pasar de 70 caracteres.',
             'meta_description.max' => 'La descripción meta no debe pasar de 160 caracteres.',
-            'og_image.image' => 'El archivo debe ser una imagen válida.',
         ];
     }
 }

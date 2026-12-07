@@ -5,7 +5,8 @@ import type {
     ImageSpec,
     ImageVariantName,
 } from '@/lib/image-specs/types';
-import { useCallback, useRef, useState } from 'react';
+import { setUploadBlocked } from '@/lib/image-specs/upload-guard';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 interface Options {
@@ -13,6 +14,8 @@ interface Options {
     variant?: ImageVariantName;
     /** Muestra los avisos por toast (para selectores sin espacio para la guía, p. ej. íconos de 48 px). */
     notify?: boolean;
+    /** Recibe el reporte de cada archivo elegido, para mostrarlo dentro de la card de guía (`ImageSpecHint`). */
+    onReport?: (report: ImageFileReport) => void;
 }
 
 /**
@@ -27,9 +30,10 @@ interface Options {
  */
 export function useImageSpec(
     spec: ImageSpec | string | undefined,
-    { variant = 'default', notify = false }: Options = {},
+    { variant = 'default', notify = false, onReport }: Options = {},
 ) {
     const resolved = typeof spec === 'string' ? getImageSpec(spec) : spec;
+    const guardId = useId();
     const [report, setReport] = useState<ImageFileReport | null>(null);
     /** Último reporte, disponible de inmediato (el estado se actualiza en el siguiente render). */
     const lastReport = useRef<ImageFileReport | null>(null);
@@ -39,7 +43,9 @@ export function useImageSpec(
             if (!resolved) return true;
             const result = await inspectImageFile(file, resolved, variant);
             lastReport.current = result;
+            setUploadBlocked(guardId, result.blocked);
             setReport(result);
+            onReport?.(result);
             if (notify) {
                 result.issues.forEach((issue) =>
                     issue.level === 'error'
@@ -49,13 +55,17 @@ export function useImageSpec(
             }
             return !result.blocked;
         },
-        [resolved, variant, notify],
+        [resolved, variant, notify, onReport, guardId],
     );
 
+    // Al desmontar (p. ej. al quitar la fila) se libera el bloqueo.
+    useEffect(() => () => setUploadBlocked(guardId, false), [guardId]);
+
     const reset = useCallback(() => {
+        setUploadBlocked(guardId, false);
         lastReport.current = null;
         setReport(null);
-    }, []);
+    }, [guardId]);
 
     return {
         spec: resolved,

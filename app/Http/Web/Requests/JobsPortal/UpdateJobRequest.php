@@ -3,6 +3,7 @@
 namespace App\Http\Web\Requests\JobsPortal;
 
 use App\Enums\OgType;
+use App\Rules\Web\MediaUpload;
 use App\Enums\JobModality;
 use App\Models\JobsPortal\Job;
 use Illuminate\Foundation\Http\FormRequest;
@@ -23,7 +24,7 @@ class UpdateJobRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:180'],
             'slug' => ['required', 'string', 'max:180', Rule::unique('job_offers', 'slug')->ignore($job->id)],
-            'image' => ['nullable', 'file', 'image', 'max:5120'],
+            'image' => ['nullable', 'file', new MediaUpload(['jpg', 'jpeg', 'png', 'webp'])],
             'description' => ['required', 'string'],
             'requirements' => ['required', 'string'],
             'benefits' => ['required', 'string'],

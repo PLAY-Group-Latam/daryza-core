@@ -5,6 +5,7 @@ import type {
     ImageSpec,
     ImageVariantName,
 } from './types';
+import { maxKBForFile } from './limits';
 
 const MIME_BY_FORMAT: Record<ImageFormat, string> = {
     jpg: 'image/jpeg',
@@ -78,7 +79,7 @@ const px = (w: number, h: number) => `${Math.round(w)}×${Math.round(h)} px`;
 
 /**
  * Analiza un archivo contra una spec. Política:
- *  - formato no permitido o peso > maxKB  → `error` (bloquea; igual que el backend)
+ *  - formato no permitido o peso > máximo del tipo de archivo (limits.ts)  → `error` (bloquea; igual que el backend)
  * No se emiten avisos ni recomendaciones: solo errores que bloquean.
  */
 export async function inspectImageFile(
@@ -97,10 +98,11 @@ export async function inspectImageFile(
         });
     }
 
-    if (sizeKB > spec.maxKB) {
+    const maxKB = Math.min(maxKBForFile(file), spec.maxKB ?? Infinity);
+    if (sizeKB > maxKB) {
         issues.push({
             level: 'error',
-            message: `No se puede subir la imagen porque pesa más de lo permitido (máx. ${formatKB(spec.maxKB)}).`,
+            message: `No se puede subir la imagen porque pesa más de lo permitido (máx. ${formatKB(maxKB)}). Tu archivo pesa ${formatKB(sizeKB)}.`,
         });
     }
 

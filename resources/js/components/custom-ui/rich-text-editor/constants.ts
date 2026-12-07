@@ -1,5 +1,9 @@
-export const MAX_INLINE_IMAGE_MB = 5;
-export const MAX_INLINE_IMAGE_BYTES = MAX_INLINE_IMAGE_MB * 1024 * 1024;
+import { formatKB } from '@/lib/image-specs/inspect';
+import { IMAGE_MAX_KB } from '@/lib/image-specs/limits';
+
+// Mismo máximo que el resto de imágenes del CMS (limits.ts / UploadLimits).
+export const MAX_INLINE_IMAGE_BYTES = IMAGE_MAX_KB * 1024;
+export const MAX_INLINE_IMAGE_LABEL = formatKB(IMAGE_MAX_KB);
 
 export const GCS_HOST = 'storage.googleapis.com';
 

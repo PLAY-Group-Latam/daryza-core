@@ -4,6 +4,8 @@ namespace App\Http\Web\Requests\Landings;
 
 use App\Enums\OgType;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Rules\Web\MediaUpload;
+use App\Support\UploadLimits;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 
@@ -59,7 +61,7 @@ class StoreLandingRequest extends FormRequest
             'sections.features.items' => ['nullable', 'array', 'max:3'],
             'sections.features.items.*.title' => ['nullable', 'string'],
             'sections.features.items.*.description' => ['nullable', 'string'],
-            'sections.features.items.*.image' => ['nullable', $this->imageOrStringRule()],
+            'sections.features.items.*.image' => ['nullable', $this->imageOrStringRule(true)],
 
             'sections.knowMore' => ['nullable', 'array'],
             'sections.knowMore.title' => ['nullable', 'string'],
@@ -91,22 +93,21 @@ class StoreLandingRequest extends FormRequest
         $this->merge(['metadata' => $metadata]);
     }
 
-    private function imageOrStringRule(): \Closure
+    /**
+     * Imagen nueva (archivo) o URL existente. Formato y peso: App\Rules\Web\MediaUpload
+     * (límites en App\Support\UploadLimits).
+     */
+    private function imageOrStringRule(bool $allowSvg = false): \Closure
     {
-        return function (string $attribute, mixed $value, \Closure $fail): void {
+        $formats = $allowSvg ? [...UploadLimits::IMAGE_EXTENSIONS, 'svg'] : UploadLimits::IMAGE_EXTENSIONS;
+
+        return function (string $attribute, mixed $value, \Closure $fail) use ($formats): void {
             if ($value === null || $value === '') {
                 return;
             }
 
             if ($value instanceof UploadedFile) {
-                if (!str_starts_with((string) $value->getMimeType(), 'image/')) {
-                    $fail("El campo {$attribute} debe ser una imagen válida.");
-                }
-
-                if ($value->getSize() > 10 * 1024 * 1024) {
-                    $fail("El campo {$attribute} no puede superar los 10MB.");
-                }
-
+                (new MediaUpload($formats))->validate($attribute, $value, $fail);
                 return;
             }
 
@@ -124,14 +125,7 @@ class StoreLandingRequest extends FormRequest
             }
 
             if ($value instanceof UploadedFile) {
-                if (!str_starts_with((string) $value->getMimeType(), 'video/')) {
-                    $fail("El campo {$attribute} debe ser un video válido.");
-                }
-
-                if ($value->getSize() > 30 * 1024 * 1024) {
-                    $fail("El campo {$attribute} no puede superar los 30MB.");
-                }
-
+                (new MediaUpload(UploadLimits::VIDEO_EXTENSIONS))->validate($attribute, $value, $fail);
                 return;
             }
 

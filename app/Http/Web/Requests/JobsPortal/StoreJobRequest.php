@@ -3,6 +3,7 @@
 namespace App\Http\Web\Requests\JobsPortal;
 
 use App\Enums\OgType;
+use App\Rules\Web\MediaUpload;
 use App\Enums\JobModality;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -19,7 +20,7 @@ class StoreJobRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:180'],
             'slug' => ['required', 'string', 'max:180', Rule::unique('job_offers', 'slug')],
-            'image' => ['nullable', 'file', 'image', 'max:5120'],
+            'image' => ['nullable', 'file', new MediaUpload(['jpg', 'jpeg', 'png', 'webp'])],
             'description' => ['required', 'string'],
             'requirements' => ['required', 'string'],
             'benefits' => ['required', 'string'],
@@ -50,8 +51,6 @@ class StoreJobRequest extends FormRequest
             'slug.required' => 'El slug es obligatorio.',
             'slug.max' => 'El slug no puede superar 180 caracteres.',
             'slug.unique' => 'Este slug ya está en uso.',
-            'image.image' => 'El archivo debe ser una imagen válida.',
-            'image.max' => 'La imagen no puede superar 5MB.',
             'description.required' => 'La descripción es obligatoria.',
             
             'requirements.required' => 'Debes ingresar los requisitos de la oferta.',

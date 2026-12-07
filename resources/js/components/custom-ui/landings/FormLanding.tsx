@@ -523,6 +523,7 @@ export default function FormLanding({ landing }: Props) {
                                             }
                                             accept="image/*"
                                             type="image"
+                                            spec="landing.brandStory"
                                             previewClassName="w-full aspect-video"
                                         />
                                     )}
@@ -572,7 +573,8 @@ export default function FormLanding({ landing }: Props) {
                                                     onFileChange={(file) => updateFeature(idx, { image: file })}
                                                     accept="image/*"
                                                     type="image"
-                                                    previewClassName="w-full aspect-video"
+                                                    spec="landing.feature"
+                                                    previewClassName="w-full aspect-square max-w-40"
                                                 />
                                             </div>
 
@@ -818,7 +820,9 @@ export default function FormLanding({ landing }: Props) {
                                         }
                                         accept="image/*"
                                         type="image"
-                                        previewClassName="w-full aspect-video"
+                                        spec="landing.banner"
+                                        variant="desktop"
+                                        previewClassName="w-full aspect-[32/13]"
                                     />
                                 </div>
                                 <div className="space-y-2">
@@ -830,7 +834,9 @@ export default function FormLanding({ landing }: Props) {
                                         }
                                         accept="image/*"
                                         type="image"
-                                        previewClassName="w-full aspect-video"
+                                        spec="landing.banner"
+                                        variant="mobile"
+                                        previewClassName="w-full aspect-square"
                                     />
                                 </div>
                             </div>
@@ -906,7 +912,8 @@ export default function FormLanding({ landing }: Props) {
                                 }
                                 accept="image/*"
                                 type="image"
-                                previewClassName="w-full aspect-video"
+                                spec="landing.knowMore"
+                                previewClassName="w-full aspect-[16/7]"
                             />
                         </div>
                     </div>

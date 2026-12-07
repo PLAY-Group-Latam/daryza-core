@@ -1,12 +1,15 @@
 'use client';
 
+import { ImageSpecHint } from '@/components/custom-ui/image-spec/ImageSpecHint';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import type { ImageFileReport } from '@/lib/image-specs/types';
 import productsNamespace from '@/routes/products';
 import { BusinessLine } from '@/types/products/businessLines';
-import { useForm, router } from '@inertiajs/react'; // Importamos router
+import { router, useForm } from '@inertiajs/react'; // Importamos router
+import { useState } from 'react';
 import { SlugInput } from '../../slug-text';
 import { Upload } from '../../upload';
 
@@ -15,16 +18,19 @@ interface Props {
 }
 
 export default function BusinessLineForm({ businessLine }: Props) {
+    const [imageReport, setImageReport] = useState<ImageFileReport | null>(
+        null,
+    );
     const { data, setData, processing, errors, post } = useForm<{
         name: string;
         slug: string;
         image: File | string | null;
         is_active: boolean;
-        _method?: string; 
+        _method?: string;
     }>({
         name: businessLine?.name || '',
         slug: businessLine?.slug || '',
-        image: businessLine?.image || null, 
+        image: businessLine?.image || null,
         is_active: businessLine?.is_active ?? true,
     });
 
@@ -37,16 +43,20 @@ export default function BusinessLineForm({ businessLine }: Props) {
 
         if (isEdit) {
             // Usamos router.post para evadir el problema de PHP con PUT y archivos
-            router.post(action, {
-                ...data,
-                _method: 'PUT' // Engañamos a Laravel para que lo procese como actualización
-            }, {
-                preserveScroll: true,
-                forceFormData: true, // Forzamos el envío del archivo real
-            });
+            router.post(
+                action,
+                {
+                    ...data,
+                    _method: 'PUT', // Engañamos a Laravel para que lo procese como actualización
+                },
+                {
+                    preserveScroll: true,
+                    forceFormData: true, // Forzamos el envío del archivo real
+                },
+            );
             return;
         }
-        
+
         // El create funciona perfecto con el post tradicional
         post(action, { preserveScroll: true });
     };
@@ -54,10 +64,9 @@ export default function BusinessLineForm({ businessLine }: Props) {
     return (
         <form onSubmit={handleSubmit} className="max-w-5xl space-y-8">
             {/* GRID PRINCIPAL */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
                 {/* COLUMNA IZQUIERDA: Inputs de texto */}
-                <div className="md:col-span-2 space-y-6">
+                <div className="space-y-6 md:col-span-2">
                     {/* NOMBRE */}
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="name">Nombre de la Línea *</Label>
@@ -92,7 +101,8 @@ export default function BusinessLineForm({ businessLine }: Props) {
                                 Estado
                             </Label>
                             <p className="text-sm text-muted-foreground">
-                                Indica si esta línea será visible para los clientes en el catálogo.
+                                Indica si esta línea será visible para los
+                                clientes en el catálogo.
                             </p>
                         </div>
                         <Switch
@@ -112,6 +122,9 @@ export default function BusinessLineForm({ businessLine }: Props) {
                                 value={data.image}
                                 placeholder="Subir SVG"
                                 accept="image/svg+xml"
+                                spec="product.businessLine"
+                                hideHint
+                                onReport={setImageReport}
                                 onFileChange={(file) => setData('image', file)}
                                 previewClassName="h-24 w-full"
                             />
@@ -122,29 +135,11 @@ export default function BusinessLineForm({ businessLine }: Props) {
                             </p>
                         )}
                     </div>
-                    <div className="rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 space-y-2">
-                        <p className="text-sm font-bold text-slate-800">
-                            Especificaciones recomendadas
-                        </p>
-                        <div className="grid grid-cols-1 gap-2">
-                            {[
-                                { label: 'Formato', value: 'Solo SVG' },
-                                { label: 'Peso máximo', value: '500 KB' },
-                            ].map(({ label, value }) => (
-                                <div key={label} className="flex justify-between items-center text-xs border-b border-slate-100 pb-1">
-                                    <span className="font-semibold uppercase tracking-widest text-slate-600 text-[10px]">
-                                        {label}
-                                    </span>
-                                    <span className="font-medium text-slate-700">
-                                        {value}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                        <p className="text-xs text-slate-600">
-                            Se recomienda fondo transparente para el svg y color negro.
-                        </p>
-                    </div>
+                    <ImageSpecHint
+                        spec="product.businessLine"
+                        report={imageReport}
+                        className="max-w-sm"
+                    />
                 </div>
             </div>
 

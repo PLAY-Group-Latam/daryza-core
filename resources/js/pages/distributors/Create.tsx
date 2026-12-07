@@ -86,6 +86,7 @@ export default function Create() {
                                     setData('establishment_img', file)
                                 }
                                 placeholder="Foto del Local"
+                                spec="distributor.photo"
                                 previewClassName="h-28 w-full bg-slate-50 border-dashed border-2"
                             />
                         </div>

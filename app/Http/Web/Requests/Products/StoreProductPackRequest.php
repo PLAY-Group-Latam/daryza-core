@@ -2,6 +2,7 @@
 
 namespace App\Http\Web\Requests\Products;
 
+use App\Rules\Web\ProductMediaFile;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreProductPackRequest extends FormRequest
@@ -27,7 +28,7 @@ class StoreProductPackRequest extends FormRequest
             'promo_start_at' => ['nullable', 'date'],
             'promo_end_at' => ['nullable', 'date', 'after_or_equal:promo_start_at'],
             'media' => ['nullable', 'array'],
-            'media.*' => ['nullable'],
+            'media.*' => ['nullable', new ProductMediaFile()],
             'media.*.id' => ['nullable', 'string', 'exists:product_media,id'],
             'media.*.file_path' => ['nullable', 'string'],
             'media.*.type' => ['nullable', 'in:image,video'],

@@ -5,6 +5,7 @@ import { useImageSpec } from '@/components/custom-ui/image-spec/useImageSpec';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import type { ImageFileReport } from '@/lib/image-specs/types';
 import { ContentSectionProps as Props } from '@/types/content/content';
 import { ContactInfoContent } from '@/types/content/content-types';
 import { useForm } from '@inertiajs/react';
@@ -139,12 +140,14 @@ function TimeRangeRow({
 function BankImageUpload({
     value,
     onChange,
+    onReport,
 }: {
     value: File | string | null;
     onChange: (f: File) => void;
+    onReport?: (report: ImageFileReport) => void;
 }) {
     const inputRef = useRef<HTMLInputElement>(null);
-    const { check, accept } = useImageSpec('footer.bank', { notify: true });
+    const { check, accept } = useImageSpec('footer.bank', { onReport });
     const preview =
         value instanceof File ? URL.createObjectURL(value) : (value ?? null);
     return (
@@ -190,6 +193,9 @@ function BankImageUpload({
 
 // ── Editor principal ────────────────────────────────────────────────────────
 export default function ContactInfoEditor({ section }: Props) {
+    const [imageReport, setImageReport] = useState<ImageFileReport | null>(
+        null,
+    );
     const raw = section.content?.content as ContactInfoContent;
 
     const { data, setData, post, processing, transform } = useForm<{
@@ -302,7 +308,11 @@ export default function ContactInfoEditor({ section }: Props) {
                 </div>
 
                 <div className="space-y-8 p-6 sm:p-8">
-                    <ImageSpecHint spec="footer.bank" className="max-w-lg" />
+                    <ImageSpecHint
+                        spec="footer.bank"
+                        report={imageReport}
+                        className="max-w-lg"
+                    />
 
                     {/* Teléfonos */}
                     <Block title="Teléfonos">
@@ -444,6 +454,7 @@ export default function ContactInfoEditor({ section }: Props) {
                                     </div>
                                     <BankImageUpload
                                         value={bank.image}
+                                        onReport={setImageReport}
                                         onChange={(file) =>
                                             updateBank(index, file)
                                         }

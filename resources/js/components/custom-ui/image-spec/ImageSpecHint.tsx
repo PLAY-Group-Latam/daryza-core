@@ -1,4 +1,4 @@
-import { formatKB, formatList, ratioLabel } from '@/lib/image-specs/inspect';
+import { formatKB, formatList } from '@/lib/image-specs/inspect';
 import { getImageSpec } from '@/lib/image-specs/registry';
 import type {
     ImageFileReport,
@@ -50,21 +50,11 @@ export function ImageSpecHint({
                     </span>
                 )}
                 <span>{formatList(resolved.formats)}</span>
-                <span>
-                    ≤ {formatKB(resolved.recommendedKB)}{' '}
-                    <span className="font-semibold text-slate-600">
-                        (máx. {formatKB(resolved.maxKB)})
-                    </span>
-                </span>
+                <span>Peso recomendado: {formatKB(resolved.recommendedKB)}</span>
+                {resolved.maxKB && (
+                    <span>Peso máximo: {formatKB(resolved.maxKB)}</span>
+                )}
             </div>
-
-            {target && (
-                <p className="text-slate-600">
-                    Si necesitas más nitidez, aumenta los píxeles manteniendo la
-                    misma proporción ({ratioLabel(target.width, target.height)}
-                    ).
-                </p>
-            )}
 
             {target?.note && <p className="text-slate-600">{target.note}</p>}
 

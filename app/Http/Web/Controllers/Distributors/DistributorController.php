@@ -3,6 +3,8 @@
 namespace App\Http\Web\Controllers\Distributors;
 
 use App\Http\Web\Controllers\Controller;
+use App\Rules\Web\MediaUpload;
+use App\Support\UploadLimits;
 use App\Http\Web\Services\Distributors\DistributorsService;
 use App\Http\Web\Resources\Distributors\DistributorsResource;
 use App\Http\Web\Requests\Distributors\DistributorRequest;
@@ -82,7 +84,7 @@ class DistributorController extends Controller
     public function updateMapPin(Request $request): RedirectResponse
     {
         $request->validate([
-            'logo_pin' => ['required', 'image', 'mimes:png,svg,jpg,jpeg,webp', 'max:2048'],
+            'logo_pin' => ['required', 'file', new MediaUpload(['jpg', 'jpeg', 'png', 'svg', 'webp'], UploadLimits::PIN_MAX_KB)],
         ]);
 
         $this->service->updateMapPin($request->file('logo_pin'));

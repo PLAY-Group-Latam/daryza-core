@@ -3,6 +3,7 @@
 namespace App\Http\Web\Requests\Products;
 
 use App\Models\Products\Brand;
+use App\Rules\Web\MediaUpload;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -24,9 +25,8 @@ class UpdateBrandRequest extends FormRequest
             'is_active' => ['sometimes', 'boolean'],
             'image' => [
                 'nullable',
-                'image', // Valida que sea un archivo de imagen
-                'mimes:jpg,jpeg,png,webp,svg', // Extensiones permitidas
-                'max:2048', // Aumentado a 2MB opcionalmente, ya que fotos suelen pesar más que SVGs
+                'file',
+                new MediaUpload(['jpg', 'jpeg', 'png', 'svg', 'webp']), // formato y peso: App\Support\UploadLimits
             ],
         ];
     }
@@ -34,9 +34,6 @@ class UpdateBrandRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'image.image' => 'El archivo debe ser una imagen válida.',
-            'image.mimes' => 'La imagen debe ser un archivo de tipo: jpg, jpeg, png, webp o svg.',
-            'image.max' => 'La imagen no debe pesar más de 2 MB.',
         ];
     }
 }

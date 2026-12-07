@@ -3,6 +3,8 @@
 namespace App\Http\Web\Requests\Distributors;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Rules\Web\MediaUpload;
+use App\Support\UploadLimits;
 
 class DistributorRequest extends FormRequest
 {
@@ -27,12 +29,15 @@ class DistributorRequest extends FormRequest
         ];
 
         if ($this->isMethod('POST')) {
-            $rules['logo_pin'] = 'nullable|image|mimes:jpeg,png,jpg,svg|max:2048';
-            $rules['establishment_img'] = 'nullable|image|mimes:jpeg,png,jpg|max:4096';
+            $rules['logo_pin'] = ['nullable', 'file', new MediaUpload(['jpg', 'jpeg', 'png', 'svg', 'webp'], UploadLimits::PIN_MAX_KB)];
         } else {
-            $rules['logo_pin'] = 'nullable'; 
-            $rules['establishment_img'] = 'nullable';
+            $rules['logo_pin'] = 'nullable';
         }
+
+        // Espejo de image-specs 'distributor.photo'. En edición puede llegar la URL actual (string).
+        $rules['establishment_img'] = $this->hasFile('establishment_img')
+            ? ['file', new MediaUpload(['jpg', 'jpeg', 'png', 'webp'])]
+            : 'nullable';
 
         return $rules;
     }
@@ -45,9 +50,9 @@ class DistributorRequest extends FormRequest
             'lat.required'              => 'La ubicación en el mapa es obligatoria.',
             'ruc.size'                  => 'El RUC debe tener exactamente 11 dígitos.',
             'logo_pin.image'            => 'El logo para el mapa debe ser una imagen.',
-            'logo_pin.max'              => 'El logo no debe pesar más de 2MB.',
+            'logo_pin.max'              => 'El logo no debe pesar más de 512 KB.',
             'establishment_img.image'   => 'La foto del establecimiento debe ser una imagen.',
-            'establishment_img.max'     => 'La foto del establecimiento no debe pesar más de 4MB.',
+            'establishment_img.max'     => 'La foto del establecimiento no debe pesar más de 2 MB.',
         ];
     }
 }

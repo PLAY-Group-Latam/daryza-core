@@ -3,6 +3,7 @@
 namespace App\Http\Web\Requests\Products;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Rules\Web\MediaUpload;
 
 class StoreBusinessLineRequest extends FormRequest
 {
@@ -20,17 +21,14 @@ class StoreBusinessLineRequest extends FormRequest
             'image' => [
                 'nullable',
                 'file',
-                'mimetypes:image/svg+xml',
-                'max:1024', 
-            ],
+                new MediaUpload(['svg']),
+],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'image.mimetypes' => 'El archivo debe ser exclusivamente en formato SVG.',
-            'image.max' => 'El archivo no debe pesar más de 1 MB.',
         ];
     }
 }

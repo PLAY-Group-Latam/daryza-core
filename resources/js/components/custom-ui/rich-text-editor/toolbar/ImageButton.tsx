@@ -1,3 +1,4 @@
+import { formatKB } from '@/lib/image-specs/inspect';
 'use client';
 
 import type { Editor } from '@tiptap/react';
@@ -18,7 +19,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 
-import { MAX_INLINE_IMAGE_BYTES, MAX_INLINE_IMAGE_MB } from '../constants';
+import { MAX_INLINE_IMAGE_BYTES, MAX_INLINE_IMAGE_LABEL } from '../constants';
 import type { UploadImage } from '../types';
 import { isGcsUrl } from '../utils';
 
@@ -107,7 +108,7 @@ export function ImageButton({ editor, uploadImage }: ImageButtonProps) {
 
         if (file.size > MAX_INLINE_IMAGE_BYTES) {
             toast.error(
-                `No se puede subir la imagen porque pesa más de lo permitido (máx. ${MAX_INLINE_IMAGE_MB} MB).`,
+                `No se puede subir la imagen porque pesa más de lo permitido (máx. ${MAX_INLINE_IMAGE_LABEL}). Tu archivo pesa ${formatKB(file.size / 1024)}.`,
             );
             e.currentTarget.value = '';
             return;

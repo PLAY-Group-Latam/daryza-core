@@ -1,8 +1,10 @@
 'use client';
 
+import { ImageSpecHint } from '@/components/custom-ui/image-spec/ImageSpecHint';
 import { useImageSpec } from '@/components/custom-ui/image-spec/useImageSpec';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import type { ImageFileReport } from '@/lib/image-specs/types';
 import { ContentSectionProps as Props } from '@/types/content/content';
 import { PromotionalItem, SocialItem } from '@/types/content/content-types';
 import { useForm } from '@inertiajs/react';
@@ -29,12 +31,14 @@ interface CombinedContent {
 function SocialImageUpload({
     value,
     onChange,
+    onReport,
 }: {
     value: File | string | null;
     onChange: (file: File) => void;
+    onReport?: (report: ImageFileReport) => void;
 }) {
     const inputRef = useRef<HTMLInputElement>(null);
-    const { check, accept } = useImageSpec('footer.social', { notify: true });
+    const { check, accept } = useImageSpec('footer.social', { onReport });
     const preview =
         value instanceof File
             ? URL.createObjectURL(value)
@@ -73,6 +77,9 @@ function SocialImageUpload({
 }
 
 export default function CombinedFooterEditor({ section }: Props) {
+    const [imageReport, setImageReport] = useState<ImageFileReport | null>(
+        null,
+    );
     const rawContent = section.content?.content as {
         items?: PromotionalItem[];
         socials?: SocialItem[];
@@ -284,6 +291,12 @@ export default function CombinedFooterEditor({ section }: Props) {
                     </Button>
                 </div>
 
+                <ImageSpecHint
+                    spec="footer.social"
+                    report={imageReport}
+                    className="mb-4 max-w-lg"
+                />
+
                 <div className="space-y-3">
                     {data.content.socials.map((social, index) => (
                         <div
@@ -300,6 +313,7 @@ export default function CombinedFooterEditor({ section }: Props) {
                             />
                             <SocialImageUpload
                                 value={social.image}
+                                onReport={setImageReport}
                                 onChange={(file) =>
                                     updateSocial(index, { image: file })
                                 }

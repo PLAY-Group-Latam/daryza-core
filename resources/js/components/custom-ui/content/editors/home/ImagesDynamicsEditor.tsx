@@ -31,8 +31,8 @@ function GridSizesLegend() {
                 );
             })}
             <span className="font-semibold text-slate-600">
-                {formatList(spec.formats)} · ≤ {formatKB(spec.recommendedKB)}{' '}
-                (máx. {formatKB(spec.maxKB)})
+                {formatList(spec.formats)} · Peso recomendado:{' '}
+                {formatKB(spec.recommendedKB)}
             </span>
         </div>
     );

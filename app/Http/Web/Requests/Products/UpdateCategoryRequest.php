@@ -3,6 +3,7 @@
 namespace App\Http\Web\Requests\Products;
 
 use App\Models\Products\ProductCategory;
+use App\Rules\Web\MediaUpload;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -38,9 +39,8 @@ class UpdateCategoryRequest extends FormRequest
             'image'     => [
                 'nullable',
                 // Si es un archivo, aplicamos reglas de imagen. Si es string (URL), solo validamos que sea string.
-                $this->hasFile('image') ? 'image' : 'string',
-                $this->hasFile('image') ? 'mimes:jpg,jpeg,png,webp' : '',
-                $this->hasFile('image') ? 'max:2048' : '',
+                $this->hasFile('image') ? 'file' : 'string',
+                new MediaUpload(['jpg', 'jpeg', 'png', 'webp']),
             ],
         ];
     }
@@ -53,8 +53,6 @@ class UpdateCategoryRequest extends FormRequest
             'name.required'    => 'El nombre es obligatorio.',
             'slug.unique'      => 'Este slug ya está en uso.',
             'parent_id.not_in' => 'La categoría no puede ser su propio padre.',
-            'image.image'      => 'El archivo debe ser una imagen válida.',
-            'image.max'        => 'La imagen no debe superar los 2MB.',
         ];
     }
 

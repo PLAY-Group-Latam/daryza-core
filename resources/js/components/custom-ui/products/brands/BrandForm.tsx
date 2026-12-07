@@ -1,12 +1,15 @@
 'use client';
 
+import { ImageSpecHint } from '@/components/custom-ui/image-spec/ImageSpecHint';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import type { ImageFileReport } from '@/lib/image-specs/types';
 import productsNamespace from '@/routes/products';
 import { Brand } from '@/types/products/brands';
-import { useForm, router } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
+import { useState } from 'react';
 import { SlugInput } from '../../slug-text';
 import { Upload } from '../../upload';
 
@@ -15,6 +18,9 @@ interface Props {
 }
 
 export default function BrandForm({ brand }: Props) {
+    const [imageReport, setImageReport] = useState<ImageFileReport | null>(
+        null,
+    );
     const { data, setData, processing, errors, post } = useForm<{
         name: string;
         slug: string;
@@ -49,7 +55,7 @@ export default function BrandForm({ brand }: Props) {
                 {
                     preserveScroll: true,
                     forceFormData: true,
-                }
+                },
             );
             return;
         }
@@ -59,11 +65,9 @@ export default function BrandForm({ brand }: Props) {
 
     return (
         <form onSubmit={handleSubmit} className="max-w-5xl space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
                 {/* IZQUIERDA */}
-                <div className="md:col-span-2 space-y-6">
-                    
+                <div className="space-y-6 md:col-span-2">
                     {/* NOMBRE */}
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="name">Nombre de la Marca *</Label>
@@ -98,7 +102,8 @@ export default function BrandForm({ brand }: Props) {
                                 Estado
                             </Label>
                             <p className="text-sm text-muted-foreground">
-                                Indica si esta marca será visible para los clientes en el catálogo.
+                                Indica si esta marca será visible para los
+                                clientes en el catálogo.
                             </p>
                         </div>
                         <Switch
@@ -118,6 +123,9 @@ export default function BrandForm({ brand }: Props) {
                                 value={data.image}
                                 placeholder="Subir imagen"
                                 accept="image/png,image/jpeg,image/jpg,image/svg+xml,image/webp"
+                                spec="product.brand"
+                                hideHint
+                                onReport={setImageReport}
                                 onFileChange={(file) => setData('image', file)}
                                 previewClassName="h-24 w-full"
                             />
@@ -129,33 +137,11 @@ export default function BrandForm({ brand }: Props) {
                         )}
                     </div>
 
-                    {/* ESPECIFICACIONES */}
-                    <div className="rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 space-y-2">
-                        <p className="text-sm font-bold text-slate-800">
-                            Especificaciones recomendadas
-                        </p>
-                        <div className="grid grid-cols-1 gap-2">
-                            {[
-                                { label: 'Formato', value: 'JPG, JPEG, PNG, SVG, WEBP' },
-                                { label: 'Peso máximo', value: '1 MB' },
-                            ].map(({ label, value }) => (
-                                <div
-                                    key={label}
-                                    className="flex justify-between items-center text-xs border-b border-slate-100 pb-1"
-                                >
-                                    <span className="font-semibold uppercase tracking-widest text-slate-600 text-[10px]">
-                                        {label}
-                                    </span>
-                                    <span className="font-medium text-slate-700">
-                                        {value}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                        <p className="text-xs text-slate-600">
-                            Se recomienda fondo transparente (cuando aplique) y buena resolución.
-                        </p>
-                    </div>
+                    <ImageSpecHint
+                        spec="product.brand"
+                        report={imageReport}
+                        className="max-w-sm"
+                    />
                 </div>
             </div>
 
@@ -169,8 +155,8 @@ export default function BrandForm({ brand }: Props) {
                     {processing
                         ? 'Guardando...'
                         : brand
-                        ? 'Actualizar Marca'
-                        : 'Crear Marca'}
+                          ? 'Actualizar Marca'
+                          : 'Crear Marca'}
                 </Button>
             </div>
         </form>

@@ -333,6 +333,7 @@ export default function EditPackForm({ pack, searchResults = [] }: Props) {
                                         <div className="flex flex-col gap-2">
                                             <Label>Galería del Pack</Label>
                                             <UploadMultiple
+                                                spec="product.media"
                                                 value={field.value ?? []}
                                                 onFilesChange={field.onChange}
                                                 accept="both"

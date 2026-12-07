@@ -100,6 +100,7 @@ export default function Edit({ distributor }: Props) {
                                 value={establishmentPreviewUrl}
                                 onFileChange={handleFileChange}
                                 placeholder="Cambiar Foto"
+                                spec="distributor.photo"
                                 previewClassName="h-28 w-full bg-slate-50 border-dashed border-2 rounded-xl"
                             />
                             {errors.establishment_img && (
