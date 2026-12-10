@@ -1,5 +1,5 @@
 import type {
-    ModalContent, BannerDynamicContent, BrandsContent,
+    ModalContent, BannerDynamicContent,
     ImagenPromocionalContent, ImagenesPromocionalesContent,
     AttributesContent, SectionTitlesContent,
     LogoContent, FooterContactContent, FooterSocialsContent,
@@ -17,7 +17,6 @@ export type SectionContentMap = {
     // HOME
     home_modal: ModalContent;
     home_banner: BannerDynamicContent;
-    home_brands: BrandsContent;
     home_promo_image: ImagenPromocionalContent;
     home_promo_dynamic: ImagenesPromocionalesContent;
     home_attributes: AttributesContent;

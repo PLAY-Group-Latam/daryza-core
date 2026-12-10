@@ -5,7 +5,9 @@ export interface User {
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
+    two_factor_confirmed_at?: string | null;
     is_active?: boolean;
+    is_super_admin?: boolean;
     created_at: string;
     updated_at: string;
     [key: string]: unknown;

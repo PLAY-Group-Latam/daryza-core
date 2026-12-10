@@ -6,9 +6,10 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { useClipboard } from '@/hooks/use-clipboard';
 import { regenerateRecoveryCodes } from '@/routes/two-factor';
 import { Form } from '@inertiajs/react';
-import { Eye, EyeOff, LockKeyhole, RefreshCw } from 'lucide-react';
+import { Check, Copy, Eye, EyeOff, LockKeyhole, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AlertError from './alert-error';
 
@@ -24,6 +25,7 @@ export default function TwoFactorRecoveryCodes({
     errors,
 }: TwoFactorRecoveryCodesProps) {
     const [codesAreVisible, setCodesAreVisible] = useState<boolean>(false);
+    const [copiedText, copy] = useClipboard();
     const codesSectionRef = useRef<HTMLDivElement | null>(null);
     const canRegenerateCodes = recoveryCodesList.length > 0 && codesAreVisible;
 
@@ -60,9 +62,8 @@ export default function TwoFactorRecoveryCodes({
                     Códigos de recuperación 2FA
                 </CardTitle>
                 <CardDescription>
-                    Los códigos de recuperación te permiten recuperar acceso si
-                    pierdes tu dispositivo 2FA. Guárdalos en un gestor de
-                    contraseñas seguro.
+                    Para entrar si pierdes tu teléfono. Guárdalos en un lugar
+                    seguro.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -113,18 +114,37 @@ export default function TwoFactorRecoveryCodes({
                             <>
                                 <div
                                     ref={codesSectionRef}
-                                    className="grid gap-1 rounded-lg bg-muted p-4 font-mono text-sm"
+                                    className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-2 rounded-lg bg-muted p-3 font-mono text-sm"
                                     role="list"
                                     aria-label="Códigos de recuperación"
                                 >
                                     {recoveryCodesList.length ? (
                                         recoveryCodesList.map((code, index) => (
+                                            // Cada caja es UN solo código (el guion es parte de él).
                                             <div
                                                 key={index}
                                                 role="listitem"
-                                                className="select-text"
+                                                className="flex items-center gap-3 rounded-md border border-border bg-background py-1.5 pr-1.5 pl-3"
                                             >
-                                                {code}
+                                                <span className="w-4 shrink-0 text-right text-xs text-muted-foreground select-none">
+                                                    {index + 1}.
+                                                </span>
+                                                <span className="min-w-0 flex-1 whitespace-nowrap select-all">
+                                                    {code}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => copy(code)}
+                                                    className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                                    aria-label={`Copiar código ${index + 1}`}
+                                                    title="Copiar código completo"
+                                                >
+                                                    {copiedText === code ? (
+                                                        <Check className="size-4" />
+                                                    ) : (
+                                                        <Copy className="size-4" />
+                                                    )}
+                                                </button>
                                             </div>
                                         ))
                                     ) : (
@@ -148,14 +168,8 @@ export default function TwoFactorRecoveryCodes({
 
                                 <div className="text-xs text-muted-foreground select-none">
                                     <p id="regenerate-warning">
-                                        Cada código de recuperación se puede
-                                        usar una sola vez para acceder a tu
-                                        cuenta y se elimina después de usarse.
-                                        Si necesitas más, haz clic en{' '}
-                                        <span className="font-bold">
-                                            Regenerar códigos
-                                        </span>{' '}
-                                        arriba.
+                                        Cada caja es un código completo (con
+                                        guion) y sirve una sola vez.
                                     </p>
                                 </div>
                             </>

@@ -17,7 +17,6 @@ class PageSeeder extends Seeder
             |--------------------------------------------------------------------------
             | home_modal          → ModalEditor
             | home_banner         → BannerDinamicoEditor
-            | home_brands         → BrandsEditor
             | home_promo_image    → ImagenPromocionalEditor
             | home_promo_dynamic  → ImagenesPromocionalesEditor
             | home_attributes     → AtributosEditor

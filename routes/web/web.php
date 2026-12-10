@@ -15,7 +15,6 @@ Route::get('/', function (Request $request) {
     return Inertia::render('auth/login', [
         'canResetPassword' => Features::enabled(Features::resetPasswords()),
         'status' => $request->session()->get('status'),
-        'turnstileSiteKey' => \App\Support\Security\Turnstile::siteKey(),
     ]);
 })->name('home');
 

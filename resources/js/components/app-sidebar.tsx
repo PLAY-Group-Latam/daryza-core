@@ -21,10 +21,10 @@ import {
     ClipboardList,
     CreditCard,
     FileCode,
-    Mail,
     Headset,
     LayoutGrid,
     LayoutTemplate,
+    Mail,
     MapPin,
     MessageCircle,
     Newspaper,
@@ -108,7 +108,7 @@ const mainNavItems: NavItem[] = [
         title: 'Leads',
         icon: Headset,
         children: [
-             {
+            {
                 title: 'Emails de Destino',
                 href: '/destination-emails',
                 icon: Mail,
@@ -125,11 +125,11 @@ const mainNavItems: NavItem[] = [
                 title: 'Lista de Nosotros',
                 href: '/aboutus/items',
             },
-         
+
             {
-                title:'Lista de Suscripciones',
-                href:'/subscriptions/items',
-            }
+                title: 'Lista de Suscripciones',
+                href: '/subscriptions/items',
+            },
         ],
     },
     {
@@ -177,7 +177,7 @@ const mainNavItems: NavItem[] = [
                 title: 'Postulaciones',
                 href: '/admin/jobs/applications',
             },
-               {
+            {
                 title: 'Solicitudes de trabajo',
                 href: '/jobs/items',
             },
@@ -189,7 +189,7 @@ const mainNavItems: NavItem[] = [
         icon: Users,
     },
     {
-        title: 'Configuración',
+        title: 'Configuración de la tienda',
         icon: Store,
         children: [
             {

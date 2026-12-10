@@ -42,7 +42,7 @@ export function UserMenuContent({ user }: UserMenuContentProps) {
                         onClick={cleanup}
                     >
                         <Settings className="mr-2" />
-                        Configuración
+                        Configuración del panel
                     </Link>
                 </DropdownMenuItem>
             </DropdownMenuGroup>

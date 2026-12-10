@@ -1,4 +1,5 @@
 import HeadingSmall from '@/components/heading-small';
+import TwoFactorChangeApp from '@/components/two-factor-change-app';
 import TwoFactorRecoveryCodes from '@/components/two-factor-recovery-codes';
 import TwoFactorSetupModal from '@/components/two-factor-setup-modal';
 import { Badge } from '@/components/ui/badge';
@@ -15,11 +16,12 @@ import { useState } from 'react';
 interface TwoFactorProps {
     requiresConfirmation?: boolean;
     twoFactorEnabled?: boolean;
+    status?: string;
 }
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'Autenticación 2FA',
+        title: 'Verificación en dos pasos',
         href: show.url(),
     },
 ];
@@ -27,6 +29,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 export default function TwoFactor({
     requiresConfirmation = false,
     twoFactorEnabled = false,
+    status,
 }: TwoFactorProps) {
     const {
         qrCodeSvg,
@@ -42,21 +45,25 @@ export default function TwoFactor({
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Autenticación de dos factores" />
+            <Head title="Verificación en dos pasos" />
             <SettingsLayout>
                 <div className="space-y-6">
                     <HeadingSmall
-                        title="Autenticación de dos factores"
-                        description="Administra la configuración de la autenticación en dos pasos"
+                        title="Verificación en dos pasos"
+                        description="Protege tu cuenta con un código extra al entrar"
                     />
                     {twoFactorEnabled ? (
                         <div className="flex flex-col items-start justify-start space-y-4">
                             <Badge variant="default">Activado</Badge>
+                            {status === 'two-factor-app-changed' && (
+                                <div className="rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-900 dark:border-green-700 dark:bg-green-950 dark:text-green-100">
+                                    App autenticadora cambiada. La anterior ya
+                                    no sirve.
+                                </div>
+                            )}
                             <p className="text-muted-foreground">
-                                Con la autenticación de dos factores activada,
-                                se te pedirá un código seguro al iniciar sesión.
-                                Puedes obtenerlo desde una app compatible con
-                                TOTP en tu teléfono.
+                                Al iniciar sesión se te pedirá el código de tu
+                                app autenticadora.
                             </p>
 
                             <TwoFactorRecoveryCodes
@@ -65,12 +72,17 @@ export default function TwoFactor({
                                 errors={errors}
                             />
 
+                            <div className="space-y-2">
+                                <p className="text-sm text-muted-foreground">
+                                    ¿Teléfono o app nueva?
+                                </p>
+                                <TwoFactorChangeApp />
+                            </div>
+
                             {/* REQ-02 IAM-03: el MFA es obligatorio; no se ofrece desactivarlo. */}
                             <p className="text-sm text-muted-foreground">
-                                La autenticación de dos factores es obligatoria
-                                para todos los usuarios del panel. Si pierdes tu
-                                teléfono, pide a un administrador que la
-                                restablezca.
+                                Es obligatoria. Sin teléfono ni códigos, pide a
+                                un administrador que la restablezca.
                             </p>
                         </div>
                     ) : (
@@ -78,18 +90,10 @@ export default function TwoFactor({
                             <Badge variant="destructive">Desactivado</Badge>
                             {/* REQ-02 IAM-03: inscripción forzada. */}
                             <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
-                                Para usar el panel debes activar la
-                                autenticación de dos factores. Escanea el código
-                                QR con Google Authenticator, Microsoft
-                                Authenticator u otra app compatible y confirma
+                                Activa la 2FA para usar el panel: escanea el QR
+                                con Google o Microsoft Authenticator y confirma
                                 con el código de 6 dígitos.
                             </div>
-                            <p className="text-muted-foreground">
-                                Cuando actives la autenticación de dos factores,
-                                se te pedirá un código seguro al iniciar sesión.
-                                Este código se obtiene desde una app compatible
-                                con TOTP en tu teléfono.
-                            </p>
 
                             <div>
                                 {hasSetupData ? (

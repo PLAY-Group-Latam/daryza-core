@@ -41,7 +41,6 @@ final class ContentImageProfiles
     private const SECTION_PROFILES = [
         'home_modal'              => self::MODAL,
         'home_banner'             => self::HERO,
-        'home_brands'             => self::ICON,
         'home_promo_image'        => self::HERO,
         'home_promo_dynamic'      => self::CONTENT,
         'home_attributes'         => self::ICON,

@@ -1,6 +1,6 @@
 import InputError from '@/components/input-error';
+import RecoveryCodeInput from '@/components/recovery-code-input';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
     InputOTP,
     InputOTPGroup,
@@ -24,18 +24,17 @@ export default function TwoFactorChallenge() {
     }>(() => {
         if (showRecoveryInput) {
             return {
-                title: 'Recovery Code',
-                description:
-                    'Please confirm access to your account by entering one of your emergency recovery codes.',
-                toggleText: 'login using an authentication code',
+                title: 'Código de recuperación',
+                description: 'Ingresa uno de tus códigos de recuperación.',
+                toggleText: 'usar el código de la app autenticadora',
             };
         }
 
         return {
-            title: 'Authentication Code',
+            title: 'Código de autenticación',
             description:
-                'Enter the authentication code provided by your authenticator application.',
-            toggleText: 'login using a recovery code',
+                'Ingresa el código de 6 dígitos de tu app autenticadora.',
+            toggleText: 'usar un código de recuperación',
         };
     }, [showRecoveryInput]);
 
@@ -50,7 +49,7 @@ export default function TwoFactorChallenge() {
             title={authConfigContent.title}
             description={authConfigContent.description}
         >
-            <Head title="Two-Factor Authentication" />
+            <Head title="Autenticación 2FA" />
 
             <div className="space-y-6">
                 <Form
@@ -64,13 +63,7 @@ export default function TwoFactorChallenge() {
                         <>
                             {showRecoveryInput ? (
                                 <>
-                                    <Input
-                                        name="recovery_code"
-                                        type="text"
-                                        placeholder="Enter recovery code"
-                                        autoFocus={showRecoveryInput}
-                                        required
-                                    />
+                                    <RecoveryCodeInput />
                                     <InputError
                                         message={errors.recovery_code}
                                     />
@@ -108,11 +101,11 @@ export default function TwoFactorChallenge() {
                                 className="w-full"
                                 disabled={processing}
                             >
-                                Continue
+                                Continuar
                             </Button>
 
                             <div className="text-center text-sm text-muted-foreground">
-                                <span>or you can </span>
+                                <span>o puedes </span>
                                 <button
                                     type="button"
                                     className="cursor-pointer text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"

@@ -27,7 +27,7 @@ const sidebarNavItems: SettingsNavItem[] = [
         icon: null,
     },
     {
-        title: 'Autenticación 2FA',
+        title: 'Verificación en dos pasos',
         href: show(),
         icon: null,
     },
@@ -44,7 +44,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
     return (
         <div className="px-4 py-6">
             <Heading
-                title="Configuración"
+                title="Configuración del panel"
                 description="Administra tu perfil y ajustes de cuenta"
             />
 

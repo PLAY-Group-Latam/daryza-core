@@ -33,6 +33,8 @@ interface UploadProps {
     hideHint?: boolean;
     /** Notifica el resultado del análisis (o `null` al quitar el archivo) para mostrar la guía fuera. */
     onReport?: (report: ImageFileReport | null) => void;
+    /** Proporción del recuadro (ancho / alto), p. ej. la de la spec; tiene prioridad sobre el alto del className. */
+    previewAspect?: number;
 }
 
 function getInitialPreview(
@@ -54,7 +56,11 @@ export function Upload({
     variant,
     hideHint = false,
     onReport,
+    previewAspect,
 }: UploadProps) {
+    const aspectStyle = previewAspect
+        ? { aspectRatio: String(previewAspect), height: 'auto' }
+        : undefined;
     const imageSpec = useImageSpec(type === 'image' ? spec : undefined, {
         variant,
     });
@@ -125,6 +131,7 @@ export function Upload({
                             'relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50',
                             previewClassName,
                         )}
+                        style={aspectStyle}
                     >
                         {isVideo ? (
                             <video
@@ -170,6 +177,7 @@ export function Upload({
                         'flex h-48 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/50 transition-colors hover:border-primary hover:bg-slate-100/50',
                         previewClassName,
                     )}
+                    style={aspectStyle}
                     onClick={() => fileInputRef.current?.click()}
                 >
                     <UploadIcon className="h-6 w-6 text-slate-400" />

@@ -13,6 +13,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\AuthenticateSession;
+use App\Support\Security\PanelSessionHint;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -38,6 +39,15 @@ return Application::configure(basePath: dirname(__DIR__))
             'turnstile' => \App\Http\Api\v1\Middleware\VerifyTurnstile::class,
         ]);
 
+        // Sesión caducada por inactividad (IAM-06): al mandar al login se explica el motivo.
+        $middleware->redirectGuestsTo(function (Request $request) {
+            if (PanelSessionHint::pullExpired($request)) {
+                $request->session()->flash('status', PanelSessionHint::EXPIRED_MESSAGE);
+            }
+
+            return route('login');
+        });
+
         $middleware->web(append: [
             AuthenticateSession::class,   // IAM-05: cierra otras sesiones al cambiar la contraseña
             EnsureUserIsActive::class,    // IAM-02: también protege las rutas propias de Fortify
@@ -60,6 +70,27 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+
+        // 419 (página expirada / token CSRF caducado) en el panel: la sesión dura 30 min de
+        // inactividad (IAM-06), así que una pestaña abierta mucho tiempo lo provoca. En vez de la
+        // pantalla de error, se lleva al usuario a donde corresponde con un mensaje en español.
+        $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response, \Throwable $e, \Illuminate\Http\Request $request) {
+            if ($response->getStatusCode() !== 419 || $request->is('api/*') || ($request->expectsJson() && ! $request->header('X-Inertia'))) {
+                return $response;
+            }
+
+            // 303: el error ocurre antes del middleware de Inertia, que es quien suele convertir
+            // las redirecciones; con 302 el navegador repetiría el PATCH/PUT/DELETE contra /login.
+            if (! $request->user()) {
+                $message = PanelSessionHint::pullExpired($request)
+                    ? PanelSessionHint::EXPIRED_MESSAGE
+                    : 'La página estuvo inactiva mucho tiempo. Vuelve a intentarlo.';
+
+                return redirect()->route('login', status: 303)->with('status', $message);
+            }
+
+            return back(303)->with('error', 'La página estuvo inactiva mucho tiempo. Vuelve a intentarlo.');
+        });
 
         $exceptions->renderable(function (\Illuminate\Validation\ValidationException $e, $request) {
             if ($request->is('api/*')) {

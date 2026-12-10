@@ -115,24 +115,17 @@ export const IMAGE_SPECS = {
                 'Desktop (≥ 768 px)',
                 1660,
                 550,
-                'Alto máx. 550 px en pantallas grandes: deja lo importante en el centro.',
+                'Alto máx. 550 px, pero también limitado a media pantalla (≈ 450–480 px en monitores comunes): se recorta arriba y abajo, deja lo importante en la franja central.',
                 0.2,
             ),
             mobile: v(
                 'Móvil (< 768 px)',
                 800,
                 800,
-                'Cuadrada, a todo el ancho del celular.',
+                'Cuadrada, a todo el ancho del celular (390 px).',
             ),
         },
     },
-    'home.brand': single(
-        'Logo de marca',
-        ICON,
-        240,
-        160,
-        'Se muestra a ~110 px de ancho.',
-    ),
     'home.promoImage': promoBanner('Imagen promocional'),
     'home.promoGrid': {
         label: 'Imagen de la grilla promocional',
@@ -179,14 +172,14 @@ export const IMAGE_SPECS = {
         ICON,
         80,
         60,
-        'Se muestra a 40×30 px.',
+        'Se muestra a 40 px de ancho; el alto sigue la proporción de la imagen (30 px si es 4:3).',
     ),
     'footer.social': single(
         'Ícono de red social',
         ICON,
-        60,
-        60,
-        'Cuadrado, se muestra a 30–36 px.',
+        72,
+        72,
+        'Cuadrado, se muestra a 30 px (36 px en celular).',
     ),
 
     // ── NOSOTROS ────────────────────────────────────────────────────────
@@ -203,13 +196,13 @@ export const IMAGE_SPECS = {
         CONTENT,
         800,
         800,
-        'Se muestra a 344 px en desktop y ~170 px en móvil.',
+        'Se muestra a ≈ 387 px en desktop y ~170 px en celular.',
     ),
     'about.sustainability': single(
         'Imagen de sostenibilidad',
         CONTENT,
-        360,
-        360,
+        300,
+        300,
         'Cuadrada; se recorta en CÍRCULO de 150 px: centra el sujeto.',
     ),
     'about.formImage': single(
@@ -217,7 +210,7 @@ export const IMAGE_SPECS = {
         CONTENT,
         880,
         1173,
-        'Se muestra a ≈ 445×593 px en desktop.',
+        'Se muestra a ≈ 496×661 px en desktop y ≈ 370×493 px en celular.',
     ),
 
     // ── BLOG ────────────────────────────────────────────────────────────
@@ -229,7 +222,7 @@ export const IMAGE_SPECS = {
         { formats: RASTER, recommendedKB: 300 },
         1252,
         797,
-        'Proporción 300:191. En la lista se ve a ~626 px; en las tarjetas se recorta a ~1.9:1: centra el sujeto.',
+        'En la lista se ve a ~628 px de ancho. En las tarjetas del home se recorta a ~1,7:1 en desktop y casi vertical (~3:4) en celular: centra el sujeto.',
     ),
     'blog.promo': single(
         'Imagen promocional del blog',
@@ -242,7 +235,7 @@ export const IMAGE_SPECS = {
     // ── CONTACTO ────────────────────────────────────────────────────────
     'contact.banner': heroBanner(
         'Banner de contacto',
-        'Solo se ve en desktop/tablet ancha en algunas páginas; igualmente súbela en 800×250.',
+        'En celular se ve a 390×200 px (el doble para que sea nítida). En la página principal de Contacto el banner no se muestra en pantallas < 1024 px.',
     ),
     'contact.card': single(
         'Imagen de tarjeta de contacto',
@@ -256,7 +249,7 @@ export const IMAGE_SPECS = {
         CONTENT,
         880,
         1173,
-        'En la mayoría de páginas solo se muestra en desktop (≥ 1024 px).',
+        'Se muestra a ≈ 496×661 px en desktop. En las páginas de Contacto solo se ve en ≥ 1024 px; en Trabaja con nosotros también en celular.',
     ),
     'contact.distributorCard': single(
         'Ícono de tarjeta de distribuidores',
@@ -300,7 +293,7 @@ export const IMAGE_SPECS = {
         { formats: RASTER, recommendedKB: 300 },
         1200,
         1200,
-        'Cuadrada. En listados, miniaturas y carrito se recorta a 1:1; en el detalle se ve completa (sin recorte, con bandas blancas si no es cuadrada). El primer archivo es el que se muestra en las tarjetas.',
+        'Cuadrada. En tarjetas, carrito del celular y carrito lateral se recorta a 1:1; en el detalle, el carrito de escritorio y el buscador se ve completa (con bandas blancas si no es cuadrada). El primer archivo es el que se muestra en las tarjetas.',
     ),
 
     // ── LANDINGS ────────────────────────────────────────────────────────
@@ -310,16 +303,16 @@ export const IMAGE_SPECS = {
         variants: {
             desktop: v(
                 'Escritorio (≥ 768 px)',
-                1920,
-                780,
-                'Proporción 32:13. Alto máx. 550 px en pantallas grandes: se recorta arriba y abajo, deja lo importante al centro.',
+                1680,
+                550,
+                'Se muestra a 1680×550 px en pantallas grandes (puede bajar a ~460 px de alto según la altura de la ventana) y a ~300 px de alto en tablet. Se recorta arriba y abajo: deja lo importante en la franja central.',
                 0.2,
             ),
             mobile: v(
                 'Móvil (< 768 px)',
-                1080,
-                1080,
-                'Cuadrada, a todo el ancho del celular; se recorta al centro.',
+                780,
+                780,
+                'Cuadrada, a todo el ancho del celular (390 px; el doble para que sea nítida). Se recorta al centro.',
             ),
         },
     },
@@ -328,7 +321,7 @@ export const IMAGE_SPECS = {
         CONTENT,
         1344,
         756,
-        'Proporción 16:9. Se muestra a ~672×378 px y se recorta al centro si no es 16:9. Se usa la misma imagen en escritorio y móvil.',
+        'Se muestra a ~612×344 px en escritorio y ~370×208 en celular; se recorta al centro si no es 16:9. Se usa la misma imagen en escritorio y móvil.',
     ),
     'landing.feature': single(
         'Imagen de característica',
@@ -340,9 +333,9 @@ export const IMAGE_SPECS = {
     'landing.knowMore': single(
         'Imagen de la entrada',
         CONTENT,
-        1280,
-        560,
-        'Proporción 16:7. Se muestra completa, sin recorte, con 16 px de margen; si la proporción es otra quedan bandas laterales.',
+        1256,
+        514,
+        'Se muestra completa, sin recorte, en un hueco de ~628×257 px en escritorio y ~338×130 en celular; con otra proporción quedan bandas.',
     ),
 
     // ── BLOG (formulario del post) ──────────────────────────────────────
@@ -355,7 +348,7 @@ export const IMAGE_SPECS = {
                 'Banner principal',
                 1920,
                 480,
-                'Se usa igual en escritorio (4:1, alto máx. 420 px) y en móvil (3,2:1, alto mín. 200 px); se recorta al centro. Pon lo importante en la zona central.',
+                'La misma imagen se usa en escritorio y celular. En escritorio se ve completa (1680×420); en celular (390×200) solo se ve la mitad central del ancho: pon lo importante en el centro.',
                 0.25,
             ),
         },
@@ -397,7 +390,7 @@ export const IMAGE_SPECS = {
         { formats: WITH_SVG, recommendedKB: 100 },
         192,
         192,
-        'Cuadrada, se muestra en un círculo de 64 px: centra el motivo.',
+        'Se muestra a 64×64 px tal cual, sin recortarse en círculo: usa un ícono redondo con fondo transparente (PNG o SVG).',
     ),
 
     // ── SISTEMA ─────────────────────────────────────────────────────────
@@ -405,9 +398,9 @@ export const IMAGE_SPECS = {
     'system.promoSide': single(
         'Imagen promocional lateral',
         CONTENT,
-        500,
-        1400,
-        'Vertical. Solo se muestra en pantallas XL (≥ 1280 px); el alto varía según los productos.',
+        620,
+        1940,
+        'Vertical. En pantallas de 1680 px se ve a ~310×970 px; con filtros activos se angosta (~240×830) y se recortan los lados: centra lo importante. Solo en pantallas XL (≥ 1280 px) y con 8 o más productos.',
     ),
 } as const satisfies Record<string, ImageSpec>;
 

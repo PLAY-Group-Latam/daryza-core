@@ -36,8 +36,7 @@ export function specAccept(spec: ImageSpec): string {
 
 function isFormatAllowed(file: File, spec: ImageSpec): boolean {
     const ext = file.name.split('.').pop()?.toLowerCase() as
-        | ImageFormat
-        | undefined;
+        ImageFormat | undefined;
     const mimes = specAccept(spec).split(',');
     return mimes.includes(file.type) || (!!ext && spec.formats.includes(ext));
 }
@@ -63,14 +62,42 @@ export function readImageDimensions(
     });
 }
 
-/** Proporción simple y legible (1:1, 16:9, 3:1…); aproxima si no es exacta. */
+/** Proporciones habituales, para nombrar las medidas que no dan un número exacto corto. */
+const COMMON_RATIOS: readonly [number, number][] = [
+    [1, 1],
+    [4, 3],
+    [3, 4],
+    [3, 2],
+    [2, 3],
+    [16, 9],
+    [9, 16],
+    [16, 10],
+    [2, 1],
+    [1, 2],
+    [21, 9],
+    [3, 1],
+    [4, 1],
+    [5, 1],
+    [6, 1],
+];
+
+const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+
+/** Proporción legible (1:1, 16:9, 4:1…): exacta si es corta; si no, la habitual más cercana o "2,56:1". */
 export function ratioLabel(width: number, height: number): string {
+    const g = gcd(Math.round(width), Math.round(height)) || 1;
+    const [a, b] = [Math.round(width) / g, Math.round(height) / g];
+    if (a <= 32 && b <= 32) return `${a}:${b}`;
+
     const r = width / height;
-    for (let b = 1; b <= 20; b++) {
-        const a = Math.round(r * b);
-        if (a > 0 && Math.abs(a / b - r) / r < 0.02) return `${a}:${b}`;
-    }
-    return `${r.toFixed(2)}:1`;
+    const near = COMMON_RATIOS.find(
+        ([x, y]) => Math.abs(x / y - r) / r < 0.015,
+    );
+    if (near) return `${near[0]}:${near[1]}`;
+
+    return r >= 1
+        ? `${r.toFixed(2).replace('.', ',')}:1`
+        : `1:${(1 / r).toFixed(2).replace('.', ',')}`;
 }
 
 /**

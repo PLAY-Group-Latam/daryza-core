@@ -8,6 +8,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import { Edit, UserCheck, UserX } from 'lucide-react';
 import { DataTable } from '../tables/DataTable';
 import { CreateOrUpdateUserModal } from './CreateOrUpdateUserModal';
+import { ResetMfaDialog } from './ResetMfaDialog';
 import { ToggleUserStatusDialog } from './ToggleUserStatusDialog';
 
 interface TableListProps {
@@ -18,22 +19,40 @@ interface TableListProps {
 }
 
 export const columns: ColumnDef<User>[] = [
-    { 
-        accessorKey: 'name', 
-        header: 'Nombre' 
+    {
+        accessorKey: 'name',
+        header: 'Nombre',
     },
-    { 
-        accessorKey: 'email', 
-        header: 'Email' 
+    {
+        accessorKey: 'email',
+        header: 'Email',
     },
     {
         accessorKey: 'is_active',
         header: 'Estado',
         cell: ({ row }) =>
             row.original.is_active === false ? (
-                <span className="text-sm font-medium text-red-700">Inactivo</span>
+                <span className="text-sm font-medium text-red-700">
+                    Inactivo
+                </span>
             ) : (
-                <span className="text-sm font-medium text-green-700">Activo</span>
+                <span className="text-sm font-medium text-green-700">
+                    Activo
+                </span>
+            ),
+    },
+    {
+        accessorKey: 'two_factor_confirmed_at',
+        header: '2 pasos',
+        cell: ({ row }) =>
+            row.original.two_factor_confirmed_at ? (
+                <span className="text-sm font-medium text-green-700">
+                    Configurada
+                </span>
+            ) : (
+                <span className="text-sm font-medium text-amber-700">
+                    Pendiente
+                </span>
             ),
     },
     {
@@ -72,13 +91,24 @@ export const columns: ColumnDef<User>[] = [
                         }
                     />
 
+                    <ResetMfaDialog
+                        userId={user.id}
+                        userName={user.name}
+                        hasMfa={Boolean(user.two_factor_confirmed_at)}
+                        isSuperAdmin={Boolean(user.is_super_admin)}
+                    />
+
                     <ToggleUserStatusDialog
                         userId={user.id}
                         userName={user.name}
                         isActive={user.is_active !== false}
                         trigger={
                             user.is_active === false ? (
-                                <Button variant="outline" size="icon" title="Reactivar usuario">
+                                <Button
+                                    variant="outline"
+                                    size="icon"
+                                    title="Reactivar usuario"
+                                >
                                     <UserCheck />
                                 </Button>
                             ) : (
@@ -108,7 +138,7 @@ export default function TableList({ data, filters }: TableListProps) {
                 preserveState: true,
                 replace: true,
                 only: ['paginatedUsers', 'filters'],
-            }
+            },
         );
     };
 

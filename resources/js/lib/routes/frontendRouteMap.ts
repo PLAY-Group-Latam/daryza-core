@@ -4,7 +4,6 @@ export const FRONTEND_ROUTE_MAP: Record<string, (slug?: string) => string> = {
   // Home
   home_modal: () => `${FRONTEND_BASE}/`,
   home_banner: () => `${FRONTEND_BASE}/`,
-  home_brands: () => `${FRONTEND_BASE}/`,
   home_promo_image: () => `${FRONTEND_BASE}/`,
   home_promo_dynamic: () => `${FRONTEND_BASE}/`,
   home_attributes: () => `${FRONTEND_BASE}/`,

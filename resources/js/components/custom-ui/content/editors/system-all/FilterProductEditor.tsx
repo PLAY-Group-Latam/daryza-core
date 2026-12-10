@@ -114,7 +114,8 @@ export default function FilterProductEditor({ section }: Props) {
                             Imagen Promocional Lateral
                         </h3>
                         <p className="text-sm text-slate-500">
-                            Formato vertical (9:16) para el lateral del listado.
+                            Formato vertical (620 × 1940 px) para el lateral del
+                            listado.
                         </p>
                     </div>
                 </div>
@@ -131,7 +132,7 @@ export default function FilterProductEditor({ section }: Props) {
                                 onChange={(file) =>
                                     updatePromo({ src_desktop: file })
                                 }
-                                className="aspect-[9/16] w-[240px] shadow-inner"
+                                className="aspect-[620/1940] w-[200px] shadow-inner"
                             />
                         </div>
 
@@ -143,7 +144,7 @@ export default function FilterProductEditor({ section }: Props) {
                                 <p className="text-xs leading-relaxed">
                                     Esta sección requiere una{' '}
                                     <strong>
-                                        imagen vertical (proporción 9:16)
+                                        imagen vertical alta (proporción ~1:3)
                                     </strong>
                                     . En la tienda se ubicará de forma fija en
                                     la columna lateral.

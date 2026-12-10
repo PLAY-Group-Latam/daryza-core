@@ -77,7 +77,7 @@ function CardEditor({
                         spec="contact.card"
                         value={card.imagen}
                         onChange={(file) => onUpdate({ imagen: file })}
-                        className="mx-auto aspect-square w-full max-w-[140px] sm:mx-0"
+                        className="mx-auto aspect-[4/3] w-full max-w-[140px] sm:mx-0"
                     />
                 </div>
 

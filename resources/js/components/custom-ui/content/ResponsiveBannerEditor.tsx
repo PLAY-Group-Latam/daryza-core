@@ -1,6 +1,6 @@
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { ImageSpecKey } from '@/lib/image-specs/registry';
+import { getImageSpec, type ImageSpecKey } from '@/lib/image-specs/registry';
 import {
     FileImage,
     FileVideo,
@@ -71,6 +71,13 @@ const ResponsiveBannerEditor: React.FC<Props> = ({
     allowedType = 'image', // Por defecto solo imagen
     spec,
 }) => {
+    // El recuadro de vista previa toma la proporción real de cada variante de la spec.
+    const specVariants = spec ? getImageSpec(spec)?.variants : undefined;
+    const aspectOf = (name: 'desktop' | 'mobile') => {
+        const target = specVariants?.[name];
+        return target ? target.width / target.height : undefined;
+    };
+
     const TYPE_TABS = [
         { key: 'image', label: 'Imagen Estática', Icon: ImageIcon },
         { key: 'url', label: 'Imagen con Enlace', Icon: MousePointerClick },
@@ -145,6 +152,7 @@ const ResponsiveBannerEditor: React.FC<Props> = ({
                                 onChange({ src_desktop: file })
                             }
                             previewClassName="w-full aspect-[21/9] lg:aspect-[3/1]"
+                            previewAspect={aspectOf('desktop')}
                         />
                     </div>
 
@@ -167,6 +175,7 @@ const ResponsiveBannerEditor: React.FC<Props> = ({
                                     onChange({ src_mobile: file })
                                 }
                                 previewClassName="w-[140px] aspect-[9/16]"
+                                previewAspect={aspectOf('mobile')}
                             />
                         </div>
                     </div>

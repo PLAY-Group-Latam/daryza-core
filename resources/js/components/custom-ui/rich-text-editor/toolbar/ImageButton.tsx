@@ -1,7 +1,7 @@
 'use client';
 
-import type { Editor } from '@tiptap/react';
 import { formatKB } from '@/lib/image-specs/inspect';
+import type { Editor } from '@tiptap/react';
 import { Image as ImageIcon } from 'lucide-react';
 import { useId, useRef, useState, type ChangeEvent } from 'react';
 import { toast } from 'sonner';
@@ -175,6 +175,13 @@ export function ImageButton({ editor, uploadImage }: ImageButtonProps) {
                     >
                         Subir Imagen
                     </label>
+                    <p className="text-xs leading-snug text-slate-600">
+                        <span className="font-semibold text-slate-900">
+                            1280 px de ancho
+                        </span>
+                        , alto libre. Se muestra completa, sin recorte (en la
+                        descripción de producto, a máx. ~810 px).
+                    </p>
                 </div>
             </PopoverContent>
         </Popover>

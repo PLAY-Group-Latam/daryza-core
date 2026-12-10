@@ -1,5 +1,6 @@
-import { update } from '@/routes/password';
-import { Form, Head } from '@inertiajs/react';
+import PasswordInput from '@/components/password-input';
+import { request, update } from '@/routes/password';
+import { Form, Head, Link } from '@inertiajs/react';
 
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -11,15 +12,35 @@ import AuthLayout from '@/layouts/auth-layout';
 interface ResetPasswordProps {
     token: string;
     email: string;
+    tokenValid?: boolean;
 }
 
-export default function ResetPassword({ token, email }: ResetPasswordProps) {
+export default function ResetPassword({
+    token,
+    email,
+    tokenValid = true,
+}: ResetPasswordProps) {
+    // Enlace ya usado o caducado: no se muestra un formulario que fallaría al enviarlo.
+    if (!tokenValid) {
+        return (
+            <AuthLayout
+                title="Enlace no válido"
+                description="Este enlace ya se usó o caducó. Pide uno nuevo."
+            >
+                <Head title="Enlace no válido" />
+                <Button asChild className="w-full">
+                    <Link href={request()}>Pedir un enlace nuevo</Link>
+                </Button>
+            </AuthLayout>
+        );
+    }
+
     return (
         <AuthLayout
-            title="Reset password"
-            description="Please enter your new password below"
+            title="Restablecer contraseña"
+            description="Crea tu nueva contraseña"
         >
-            <Head title="Reset password" />
+            <Head title="Restablecer contraseña" />
 
             <Form
                 method={update().method}
@@ -30,7 +51,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                 {({ processing, errors }) => (
                     <div className="grid gap-6">
                         <div className="grid gap-2">
-                            <Label htmlFor="email">Email</Label>
+                            <Label htmlFor="email">Correo</Label>
                             <Input
                                 id="email"
                                 type="email"
@@ -47,30 +68,28 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="password">Password</Label>
-                            <Input
+                            <Label htmlFor="password">Nueva contraseña</Label>
+                            <PasswordInput
                                 id="password"
-                                type="password"
                                 name="password"
                                 autoComplete="new-password"
                                 className="mt-1 block w-full"
                                 autoFocus
-                                placeholder="Password"
+                                placeholder="••••••••"
                             />
                             <InputError message={errors.password} />
                         </div>
 
                         <div className="grid gap-2">
                             <Label htmlFor="password_confirmation">
-                                Confirm password
+                                Confirmar contraseña
                             </Label>
-                            <Input
+                            <PasswordInput
                                 id="password_confirmation"
-                                type="password"
                                 name="password_confirmation"
                                 autoComplete="new-password"
                                 className="mt-1 block w-full"
-                                placeholder="Confirm password"
+                                placeholder="••••••••"
                             />
                             <InputError
                                 message={errors.password_confirmation}
@@ -85,7 +104,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                             data-test="reset-password-button"
                         >
                             {processing && <Spinner />}
-                            Reset password
+                            Restablecer contraseña
                         </Button>
                     </div>
                 )}

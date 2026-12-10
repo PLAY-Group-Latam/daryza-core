@@ -3,7 +3,7 @@
 namespace App\Console\Commands\Admin;
 
 use App\Models\User;
-use App\Support\Security\SecurityLog;
+use App\Http\Web\Services\UserService;
 use Illuminate\Console\Command;
 
 /**
@@ -26,15 +26,9 @@ class ResetMfaCommand extends Command
             return self::FAILURE;
         }
 
-        $user->forceFill([
-            'two_factor_secret' => null,
-            'two_factor_recovery_codes' => null,
-            'two_factor_confirmed_at' => null,
-        ])->save();
+        app(UserService::class)->resetMfa($user, byLabel: $this->option('by') ?: 'console');
 
-        SecurityLog::event('mfa.reset', ['user_id' => $user->id, 'by' => $this->option('by') ?: 'console']);
-
-        $this->info("MFA reseteado para {$user->email}. Deberá configurarlo en su siguiente login.");
+        $this->info("MFA reseteado para {$user->email}. Se le avisó por correo; deberá configurarlo en su siguiente login.");
 
         return self::SUCCESS;
     }

@@ -20,7 +20,7 @@
 </ul>
 
 <div style="text-align: center; margin: 25px 0;">
-    <a href="{{ env('APP_URL_CLIENT').'/p' }}" class="btn-primary">Explorar Productos</a>
+    <a href="{{ env('APP_URL_CLIENT').'/p' }}" style="display: inline-block; padding: 14px 30px; background-color: #000000; color: #ffffff !important; text-decoration: none; border-radius: 16px; font-weight: bold; font-size: 16px;"><span style="color: #ffffff;">Explorar Productos</span></a>
 </div>
 
 <p class="content-text" style="font-size: 14px;">

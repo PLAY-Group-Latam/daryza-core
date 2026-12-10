@@ -28,7 +28,6 @@ import SocialsEditor from '@/components/custom-ui/content/editors/footer/Socials
 import FaqsEditor from '@/components/custom-ui/content/editors/footer/FaqsEditor';
 import AtributosEditor from '@/components/custom-ui/content/editors/home/AtributosEditor';
 import BannerDinamicoEditor from '@/components/custom-ui/content/editors/home/BanneDynamicEditor';
-import BrandsEditor from '@/components/custom-ui/content/editors/home/BrandsEditor';
 import ImagenPromocionalEditor from '@/components/custom-ui/content/editors/home/ImagePromEditor';
 import ImagenesPromocionalesEditor from '@/components/custom-ui/content/editors/home/ImagesDynamicsEditor';
 import ModalEditor from '@/components/custom-ui/content/editors/home/ModalEditor';
@@ -69,7 +68,6 @@ const EDITOR_COMPONENTS: Record<string, React.ComponentType<any>> = {
     // Home
     home_modal: ModalEditor,
     home_banner: BannerDinamicoEditor,
-    home_brands: BrandsEditor,
     home_promo_image: ImagenPromocionalEditor,
     home_promo_dynamic: ImagenesPromocionalesEditor,
     home_attributes: AtributosEditor,

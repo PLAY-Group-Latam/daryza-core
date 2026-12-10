@@ -1,6 +1,6 @@
+import { SeoMetadataFields } from '@/components/custom-ui/seo/SeoMetadataFields';
 import { SlugInput } from '@/components/custom-ui/slug-text';
 import { Upload } from '@/components/custom-ui/upload';
-import { SeoMetadataFields } from '@/components/custom-ui/seo/SeoMetadataFields';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -203,12 +203,19 @@ export default function FormLanding({ landing }: Props) {
         });
 
     const [isSlideSheetOpen, setIsSlideSheetOpen] = useState(false);
-    const [editingSlideIndex, setEditingSlideIndex] = useState<number | null>(null);
-    const [slideDraft, setSlideDraft] = useState<LandingSlideForm>(emptySlide());
+    const [editingSlideIndex, setEditingSlideIndex] = useState<number | null>(
+        null,
+    );
+    const [slideDraft, setSlideDraft] =
+        useState<LandingSlideForm>(emptySlide());
     const [isKnowMoreSheetOpen, setIsKnowMoreSheetOpen] = useState(false);
-    const [editingKnowMoreIndex, setEditingKnowMoreIndex] = useState<number | null>(null);
+    const [editingKnowMoreIndex, setEditingKnowMoreIndex] = useState<
+        number | null
+    >(null);
     const [knowMoreDraft, setKnowMoreDraft] =
-        useState<LandingFormSections['knowMore']['items'][number]>(emptyKnowMore());
+        useState<LandingFormSections['knowMore']['items'][number]>(
+            emptyKnowMore(),
+        );
 
     const onSubmit = (e: FormEvent) => {
         e.preventDefault();
@@ -238,19 +245,25 @@ export default function FormLanding({ landing }: Props) {
     };
 
     const saveSlideDraft = () => {
-        if (!slideDraft.id.trim()) setSlideDraft((prev) => ({ ...prev, id: uid() }));
+        if (!slideDraft.id.trim())
+            setSlideDraft((prev) => ({ ...prev, id: uid() }));
         const slides = [...data.sections.banner.slides];
         if (editingSlideIndex === null) {
             slides.push({ ...slideDraft, id: slideDraft.id || uid() });
         } else {
-            slides[editingSlideIndex] = { ...slideDraft, id: slideDraft.id || uid() };
+            slides[editingSlideIndex] = {
+                ...slideDraft,
+                id: slideDraft.id || uid(),
+            };
         }
         setData('sections', { ...data.sections, banner: { slides } });
         setIsSlideSheetOpen(false);
     };
 
     const removeSlide = (index: number) => {
-        const slides = data.sections.banner.slides.filter((_, i) => i !== index);
+        const slides = data.sections.banner.slides.filter(
+            (_, i) => i !== index,
+        );
         setData('sections', { ...data.sections, banner: { slides } });
     };
 
@@ -271,7 +284,10 @@ export default function FormLanding({ landing }: Props) {
         if (editingKnowMoreIndex === null) {
             items.push({ ...knowMoreDraft, id: knowMoreDraft.id || uid() });
         } else {
-            items[editingKnowMoreIndex] = { ...knowMoreDraft, id: knowMoreDraft.id || uid() };
+            items[editingKnowMoreIndex] = {
+                ...knowMoreDraft,
+                id: knowMoreDraft.id || uid(),
+            };
         }
         setData('sections', {
             ...data.sections,
@@ -281,7 +297,9 @@ export default function FormLanding({ landing }: Props) {
     };
 
     const removeKnowMoreItem = (index: number) => {
-        const items = data.sections.knowMore.items.filter((_, i) => i !== index);
+        const items = data.sections.knowMore.items.filter(
+            (_, i) => i !== index,
+        );
         setData('sections', {
             ...data.sections,
             knowMore: { ...data.sections.knowMore, items },
@@ -311,11 +329,9 @@ export default function FormLanding({ landing }: Props) {
         <>
             <form onSubmit={onSubmit} className="pb-10">
                 {/* Layout principal: columna izquierda + sidebar derecha */}
-                <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_0.45fr] xl:grid-cols-[1fr_0.38fr] items-start">
-
+                <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1fr_0.45fr] xl:grid-cols-[1fr_0.38fr]">
                     {/* ── Columna izquierda ── */}
-                    <div className="space-y-10 min-w-0">
-
+                    <div className="min-w-0 space-y-10">
                         {/* Título y slug */}
                         <section>
                             <div className="space-y-6">
@@ -323,11 +339,15 @@ export default function FormLanding({ landing }: Props) {
                                     <Label>Título *</Label>
                                     <Input
                                         value={data.title}
-                                        onChange={(e) => setData('title', e.target.value)}
+                                        onChange={(e) =>
+                                            setData('title', e.target.value)
+                                        }
                                         placeholder="Nombre de la landing"
                                     />
                                     {errorFor('title') && (
-                                        <p className="text-sm text-red-500">{errorFor('title')}</p>
+                                        <p className="text-sm text-red-500">
+                                            {errorFor('title')}
+                                        </p>
                                     )}
                                 </div>
 
@@ -346,8 +366,14 @@ export default function FormLanding({ landing }: Props) {
                         {/* Banner */}
                         <section>
                             <div className="mb-4 flex items-center justify-between">
-                                <p className="text-xs font-bold tracking-widest uppercase">● Banner</p>
-                                <Button type="button" variant="outline" onClick={openNewSlideSheet}>
+                                <p className="text-xs font-bold tracking-widest uppercase">
+                                    ● Banner
+                                </p>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={openNewSlideSheet}
+                                >
                                     <Plus className="mr-2 h-4 w-4" />
                                     Agregar diapositiva
                                 </Button>
@@ -358,56 +384,78 @@ export default function FormLanding({ landing }: Props) {
                                     <div className="min-w-[480px]">
                                         <div className="grid grid-cols-12 bg-muted/40 px-4 py-2 text-xs font-semibold text-muted-foreground uppercase">
                                             <div className="col-span-1">#</div>
-                                            <div className="col-span-4">Tipo</div>
-                                            <div className="col-span-4">Estado</div>
-                                            <div className="col-span-3 text-right">Acciones</div>
+                                            <div className="col-span-4">
+                                                Tipo
+                                            </div>
+                                            <div className="col-span-4">
+                                                Estado
+                                            </div>
+                                            <div className="col-span-3 text-right">
+                                                Acciones
+                                            </div>
                                         </div>
 
-                                        {data.sections.banner.slides.length === 0 ? (
+                                        {data.sections.banner.slides.length ===
+                                        0 ? (
                                             <div className="px-4 py-6 text-center text-sm text-muted-foreground">
                                                 No hay diapositivas registradas.
                                             </div>
                                         ) : (
-                                            data.sections.banner.slides.map((slide, idx) => (
-                                                <div
-                                                    key={slide.id}
-                                                    className="grid grid-cols-12 items-center border-t px-4 py-3 text-sm"
-                                                >
-                                                    <div className="col-span-1 font-medium">{idx + 1}</div>
-                                                    <div className="col-span-4">
-                                                        {slide.type === 'image' ? 'Imagen' : 'Video'}
+                                            data.sections.banner.slides.map(
+                                                (slide, idx) => (
+                                                    <div
+                                                        key={slide.id}
+                                                        className="grid grid-cols-12 items-center border-t px-4 py-3 text-sm"
+                                                    >
+                                                        <div className="col-span-1 font-medium">
+                                                            {idx + 1}
+                                                        </div>
+                                                        <div className="col-span-4">
+                                                            {slide.type ===
+                                                            'image'
+                                                                ? 'Imagen'
+                                                                : 'Video'}
+                                                        </div>
+                                                        <div className="col-span-4">
+                                                            {slide.is_active ? (
+                                                                <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-medium text-emerald-700">
+                                                                    Activo
+                                                                </span>
+                                                            ) : (
+                                                                <span className="rounded-full bg-slate-200 px-2 py-1 text-xs font-medium text-slate-700">
+                                                                    Inactivo
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <div className="col-span-3 flex justify-end gap-2">
+                                                            <Button
+                                                                type="button"
+                                                                variant="outline"
+                                                                size="icon"
+                                                                onClick={() =>
+                                                                    openEditSlideSheet(
+                                                                        idx,
+                                                                    )
+                                                                }
+                                                            >
+                                                                <Edit className="h-4 w-4" />
+                                                            </Button>
+                                                            <Button
+                                                                type="button"
+                                                                variant="destructive"
+                                                                size="icon"
+                                                                onClick={() =>
+                                                                    removeSlide(
+                                                                        idx,
+                                                                    )
+                                                                }
+                                                            >
+                                                                <Trash2 className="h-4 w-4" />
+                                                            </Button>
+                                                        </div>
                                                     </div>
-                                                    <div className="col-span-4">
-                                                        {slide.is_active ? (
-                                                            <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-medium text-emerald-700">
-                                                                Activo
-                                                            </span>
-                                                        ) : (
-                                                            <span className="rounded-full bg-slate-200 px-2 py-1 text-xs font-medium text-slate-700">
-                                                                Inactivo
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                    <div className="col-span-3 flex justify-end gap-2">
-                                                        <Button
-                                                            type="button"
-                                                            variant="outline"
-                                                            size="icon"
-                                                            onClick={() => openEditSlideSheet(idx)}
-                                                        >
-                                                            <Edit className="h-4 w-4" />
-                                                        </Button>
-                                                        <Button
-                                                            type="button"
-                                                            variant="destructive"
-                                                            size="icon"
-                                                            onClick={() => removeSlide(idx)}
-                                                        >
-                                                            <Trash2 className="h-4 w-4" />
-                                                        </Button>
-                                                    </div>
-                                                </div>
-                                            ))
+                                                ),
+                                            )
                                         )}
                                     </div>
                                 </div>
@@ -416,17 +464,25 @@ export default function FormLanding({ landing }: Props) {
 
                         {/* Historia de marca */}
                         <section>
-                            <p className="mb-4 text-xs font-bold tracking-widest uppercase">● Historia de marca</p>
+                            <p className="mb-4 text-xs font-bold tracking-widest uppercase">
+                                ● Historia de marca
+                            </p>
                             <div className="space-y-4">
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="flex flex-col gap-2">
                                         <Label>Título</Label>
                                         <Input
-                                            value={data.sections.brandStory.title}
+                                            value={
+                                                data.sections.brandStory.title
+                                            }
                                             onChange={(e) =>
                                                 setData('sections', {
                                                     ...data.sections,
-                                                    brandStory: { ...data.sections.brandStory, title: e.target.value },
+                                                    brandStory: {
+                                                        ...data.sections
+                                                            .brandStory,
+                                                        title: e.target.value,
+                                                    },
                                                 })
                                             }
                                         />
@@ -434,11 +490,19 @@ export default function FormLanding({ landing }: Props) {
                                     <div className="flex flex-col gap-2">
                                         <Label>Subtítulo</Label>
                                         <Input
-                                            value={data.sections.brandStory.subtitle ?? ''}
+                                            value={
+                                                data.sections.brandStory
+                                                    .subtitle ?? ''
+                                            }
                                             onChange={(e) =>
                                                 setData('sections', {
                                                     ...data.sections,
-                                                    brandStory: { ...data.sections.brandStory, subtitle: e.target.value },
+                                                    brandStory: {
+                                                        ...data.sections
+                                                            .brandStory,
+                                                        subtitle:
+                                                            e.target.value,
+                                                    },
                                                 })
                                             }
                                         />
@@ -448,11 +512,16 @@ export default function FormLanding({ landing }: Props) {
                                 <div className="flex flex-col gap-2">
                                     <Label>Descripción</Label>
                                     <Textarea
-                                        value={data.sections.brandStory.description}
+                                        value={
+                                            data.sections.brandStory.description
+                                        }
                                         onChange={(e) =>
                                             setData('sections', {
                                                 ...data.sections,
-                                                brandStory: { ...data.sections.brandStory, description: e.target.value },
+                                                brandStory: {
+                                                    ...data.sections.brandStory,
+                                                    description: e.target.value,
+                                                },
                                             })
                                         }
                                         rows={4}
@@ -462,18 +531,41 @@ export default function FormLanding({ landing }: Props) {
                                 <div className="flex flex-col gap-2">
                                     <Label>Tipo de contenido</Label>
                                     <Select
-                                        value={data.sections.brandStory.media.type}
-                                        onValueChange={(value: 'image' | 'video') =>
+                                        value={
+                                            data.sections.brandStory.media.type
+                                        }
+                                        onValueChange={(
+                                            value: 'image' | 'video',
+                                        ) =>
                                             setData('sections', {
                                                 ...data.sections,
                                                 brandStory: {
                                                     ...data.sections.brandStory,
                                                     media: {
-                                                        ...data.sections.brandStory.media,
+                                                        ...data.sections
+                                                            .brandStory.media,
                                                         type: value,
-                                                        src_desktop: value === 'image' ? data.sections.brandStory.media.src_desktop : null,
-                                                        src_mobile: value === 'image' ? data.sections.brandStory.media.src_mobile : null,
-                                                        src_video: value === 'video' ? data.sections.brandStory.media.src_video : null,
+                                                        src_desktop:
+                                                            value === 'image'
+                                                                ? data.sections
+                                                                      .brandStory
+                                                                      .media
+                                                                      .src_desktop
+                                                                : null,
+                                                        src_mobile:
+                                                            value === 'image'
+                                                                ? data.sections
+                                                                      .brandStory
+                                                                      .media
+                                                                      .src_mobile
+                                                                : null,
+                                                        src_video:
+                                                            value === 'video'
+                                                                ? data.sections
+                                                                      .brandStory
+                                                                      .media
+                                                                      .src_video
+                                                                : null,
                                                     },
                                                 },
                                             })
@@ -483,25 +575,42 @@ export default function FormLanding({ landing }: Props) {
                                             <SelectValue placeholder="Seleccionar tipo" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="image">Imagen</SelectItem>
-                                            <SelectItem value="video">Video</SelectItem>
+                                            <SelectItem value="image">
+                                                Imagen
+                                            </SelectItem>
+                                            <SelectItem value="video">
+                                                Video
+                                            </SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
 
                                 <div className="max-w-68 space-y-2">
                                     <Label>
-                                        {data.sections.brandStory.media.type === 'video' ? 'Video' : 'Imagen'}
+                                        {data.sections.brandStory.media.type ===
+                                        'video'
+                                            ? 'Video'
+                                            : 'Imagen'}
                                     </Label>
-                                    {data.sections.brandStory.media.type === 'video' ? (
+                                    {data.sections.brandStory.media.type ===
+                                    'video' ? (
                                         <Upload
-                                            value={data.sections.brandStory.media.src_video}
+                                            value={
+                                                data.sections.brandStory.media
+                                                    .src_video
+                                            }
                                             onFileChange={(file) =>
                                                 setData('sections', {
                                                     ...data.sections,
                                                     brandStory: {
-                                                        ...data.sections.brandStory,
-                                                        media: { type: 'video', src_desktop: null, src_mobile: null, src_video: file },
+                                                        ...data.sections
+                                                            .brandStory,
+                                                        media: {
+                                                            type: 'video',
+                                                            src_desktop: null,
+                                                            src_mobile: null,
+                                                            src_video: file,
+                                                        },
                                                     },
                                                 })
                                             }
@@ -511,13 +620,22 @@ export default function FormLanding({ landing }: Props) {
                                         />
                                     ) : (
                                         <Upload
-                                            value={data.sections.brandStory.media.src_desktop}
+                                            value={
+                                                data.sections.brandStory.media
+                                                    .src_desktop
+                                            }
                                             onFileChange={(file) =>
                                                 setData('sections', {
                                                     ...data.sections,
                                                     brandStory: {
-                                                        ...data.sections.brandStory,
-                                                        media: { type: 'image', src_desktop: file, src_mobile: file, src_video: null },
+                                                        ...data.sections
+                                                            .brandStory,
+                                                        media: {
+                                                            type: 'image',
+                                                            src_desktop: file,
+                                                            src_mobile: file,
+                                                            src_video: null,
+                                                        },
                                                     },
                                                 })
                                             }
@@ -533,7 +651,9 @@ export default function FormLanding({ landing }: Props) {
 
                         {/* ── Características ── */}
                         <section>
-                            <p className="mb-4 text-xs font-bold tracking-widest uppercase">● Características</p>
+                            <p className="mb-4 text-xs font-bold tracking-widest uppercase">
+                                ● Características
+                            </p>
                             <div className="space-y-4">
                                 <div className="flex flex-col gap-2">
                                     <Label>Título de la sección</Label>
@@ -542,7 +662,10 @@ export default function FormLanding({ landing }: Props) {
                                         onChange={(e) =>
                                             setData('sections', {
                                                 ...data.sections,
-                                                features: { ...data.sections.features, title: e.target.value },
+                                                features: {
+                                                    ...data.sections.features,
+                                                    title: e.target.value,
+                                                },
                                             })
                                         }
                                     />
@@ -550,54 +673,77 @@ export default function FormLanding({ landing }: Props) {
 
                                 {/* Cards en grid de 3 columnas */}
                                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                                    {data.sections.features.items.map((item, idx) => (
-                                        <div
-                                            key={`feature-${idx}`}
-                                            className="flex flex-col gap-3 rounded-xl border bg-muted/20 p-4"
-                                        >
-                                            {/* Cabecera de la card */}
-                                            <div className="flex items-center gap-2">
-                                                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
-                                                    {idx + 1}
-                                                </span>
-                                                <span className="text-xs font-semibold text-muted-foreground">
-                                                    {featureLabels[idx]}
-                                                </span>
-                                            </div>
+                                    {data.sections.features.items.map(
+                                        (item, idx) => (
+                                            <div
+                                                key={`feature-${idx}`}
+                                                className="flex flex-col gap-3 rounded-xl border bg-muted/20 p-4"
+                                            >
+                                                {/* Cabecera de la card */}
+                                                <div className="flex items-center gap-2">
+                                                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                                                        {idx + 1}
+                                                    </span>
+                                                    <span className="text-xs font-semibold text-muted-foreground">
+                                                        {featureLabels[idx]}
+                                                    </span>
+                                                </div>
 
-                                            {/* Imagen primero para dar contexto visual */}
-                                            <div className="flex flex-col gap-1">
-                                                <Label className="text-xs">Imagen</Label>
-                                                <Upload
-                                                    value={item.image}
-                                                    onFileChange={(file) => updateFeature(idx, { image: file })}
-                                                    accept="image/*"
-                                                    type="image"
-                                                    spec="landing.feature"
-                                                    previewClassName="w-full aspect-square max-w-40"
-                                                />
-                                            </div>
+                                                {/* Imagen primero para dar contexto visual */}
+                                                <div className="flex flex-col gap-1">
+                                                    <Label className="text-xs">
+                                                        Imagen
+                                                    </Label>
+                                                    <Upload
+                                                        value={item.image}
+                                                        onFileChange={(file) =>
+                                                            updateFeature(idx, {
+                                                                image: file,
+                                                            })
+                                                        }
+                                                        accept="image/*"
+                                                        type="image"
+                                                        spec="landing.feature"
+                                                        previewClassName="w-full aspect-square max-w-40"
+                                                    />
+                                                </div>
 
-                                            <div className="flex flex-col gap-1">
-                                                <Label className="text-xs">Título</Label>
-                                                <Input
-                                                    value={item.title}
-                                                    onChange={(e) => updateFeature(idx, { title: e.target.value })}
-                                                    placeholder={`Característica ${idx + 1}`}
-                                                />
-                                            </div>
+                                                <div className="flex flex-col gap-1">
+                                                    <Label className="text-xs">
+                                                        Título
+                                                    </Label>
+                                                    <Input
+                                                        value={item.title}
+                                                        onChange={(e) =>
+                                                            updateFeature(idx, {
+                                                                title: e.target
+                                                                    .value,
+                                                            })
+                                                        }
+                                                        placeholder={`Característica ${idx + 1}`}
+                                                    />
+                                                </div>
 
-                                            <div className="flex flex-col gap-1">
-                                                <Label className="text-xs">Descripción</Label>
-                                                <Textarea
-                                                    value={item.description}
-                                                    onChange={(e) => updateFeature(idx, { description: e.target.value })}
-                                                    rows={3}
-                                                    placeholder="Describe brevemente esta característica..."
-                                                />
+                                                <div className="flex flex-col gap-1">
+                                                    <Label className="text-xs">
+                                                        Descripción
+                                                    </Label>
+                                                    <Textarea
+                                                        value={item.description}
+                                                        onChange={(e) =>
+                                                            updateFeature(idx, {
+                                                                description:
+                                                                    e.target
+                                                                        .value,
+                                                            })
+                                                        }
+                                                        rows={3}
+                                                        placeholder="Describe brevemente esta característica..."
+                                                    />
+                                                </div>
                                             </div>
-                                        </div>
-                                    ))}
+                                        ),
+                                    )}
                                 </div>
                             </div>
                         </section>
@@ -605,8 +751,14 @@ export default function FormLanding({ landing }: Props) {
                         {/* ── Conoce más ── */}
                         <section>
                             <div className="mb-4 flex items-center justify-between">
-                                <p className="text-xs font-bold tracking-widest uppercase">● Conoce más</p>
-                                <Button type="button" variant="outline" onClick={openNewKnowMoreSheet}>
+                                <p className="text-xs font-bold tracking-widest uppercase">
+                                    ● Conoce más
+                                </p>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={openNewKnowMoreSheet}
+                                >
                                     <Plus className="mr-2 h-4 w-4" />
                                     Agregar entrada
                                 </Button>
@@ -614,13 +766,18 @@ export default function FormLanding({ landing }: Props) {
 
                             <div className="space-y-4">
                                 <div className="flex flex-col gap-2">
-                                    <Label>Título principal de la sección</Label>
+                                    <Label>
+                                        Título principal de la sección
+                                    </Label>
                                     <Input
                                         value={data.sections.knowMore.title}
                                         onChange={(e) =>
                                             setData('sections', {
                                                 ...data.sections,
-                                                knowMore: { ...data.sections.knowMore, title: e.target.value },
+                                                knowMore: {
+                                                    ...data.sections.knowMore,
+                                                    title: e.target.value,
+                                                },
                                             })
                                         }
                                     />
@@ -630,80 +787,125 @@ export default function FormLanding({ landing }: Props) {
                                     <div className="overflow-x-auto">
                                         <div className="min-w-[560px]">
                                             <div className="grid grid-cols-12 bg-muted/40 px-4 py-2 text-xs font-semibold text-muted-foreground uppercase">
-                                                <div className="col-span-1">#</div>
-                                                <div className="col-span-3">Título</div>
-                                                <div className="col-span-5">Descripción</div>
-                                                <div className="col-span-1">Imagen</div>
-                                                <div className="col-span-2 text-right">Acciones</div>
+                                                <div className="col-span-1">
+                                                    #
+                                                </div>
+                                                <div className="col-span-3">
+                                                    Título
+                                                </div>
+                                                <div className="col-span-5">
+                                                    Descripción
+                                                </div>
+                                                <div className="col-span-1">
+                                                    Imagen
+                                                </div>
+                                                <div className="col-span-2 text-right">
+                                                    Acciones
+                                                </div>
                                             </div>
 
-                                            {data.sections.knowMore.items.length === 0 ? (
+                                            {data.sections.knowMore.items
+                                                .length === 0 ? (
                                                 <div className="px-4 py-6 text-sm text-muted-foreground">
                                                     No hay entradas registradas.
                                                 </div>
                                             ) : (
-                                                data.sections.knowMore.items.map((item, idx) => (
-                                                    <div
-                                                        key={item.id}
-                                                        className="grid grid-cols-12 items-center border-t px-4 py-3 text-sm"
-                                                    >
-                                                        <div className="col-span-1 font-medium">{idx + 1}</div>
-                                                        <div className="col-span-3 font-medium">{item.title || '-'}</div>
-                                                        <div className="col-span-5 max-w-60 truncate text-muted-foreground">
-                                                            {item.description || '-'}
+                                                data.sections.knowMore.items.map(
+                                                    (item, idx) => (
+                                                        <div
+                                                            key={item.id}
+                                                            className="grid grid-cols-12 items-center border-t px-4 py-3 text-sm"
+                                                        >
+                                                            <div className="col-span-1 font-medium">
+                                                                {idx + 1}
+                                                            </div>
+                                                            <div className="col-span-3 font-medium">
+                                                                {item.title ||
+                                                                    '-'}
+                                                            </div>
+                                                            <div className="col-span-5 max-w-60 truncate text-muted-foreground">
+                                                                {item.description ||
+                                                                    '-'}
+                                                            </div>
+                                                            <div className="col-span-1">
+                                                                {getMediaPreview(
+                                                                    item.image,
+                                                                ) ? (
+                                                                    <img
+                                                                        src={
+                                                                            getMediaPreview(
+                                                                                item.image,
+                                                                            ) ??
+                                                                            ''
+                                                                        }
+                                                                        alt={`Conoce más ${idx + 1}`}
+                                                                        className="h-10 w-10 rounded-md border object-cover"
+                                                                    />
+                                                                ) : (
+                                                                    <span className="text-xs text-muted-foreground">
+                                                                        Sin
+                                                                        imagen
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                            <div className="col-span-2 flex justify-end gap-2">
+                                                                <Button
+                                                                    type="button"
+                                                                    variant="outline"
+                                                                    size="icon"
+                                                                    onClick={() =>
+                                                                        openEditKnowMoreSheet(
+                                                                            idx,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <Edit className="h-4 w-4" />
+                                                                </Button>
+                                                                <Button
+                                                                    type="button"
+                                                                    variant="destructive"
+                                                                    size="icon"
+                                                                    onClick={() =>
+                                                                        removeKnowMoreItem(
+                                                                            idx,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <Trash2 className="h-4 w-4" />
+                                                                </Button>
+                                                            </div>
                                                         </div>
-                                                        <div className="col-span-1">
-                                                            {getMediaPreview(item.image) ? (
-                                                                <img
-                                                                    src={getMediaPreview(item.image) ?? ''}
-                                                                    alt={`Conoce más ${idx + 1}`}
-                                                                    className="h-10 w-10 rounded-md border object-cover"
-                                                                />
-                                                            ) : (
-                                                                <span className="text-xs text-muted-foreground">Sin imagen</span>
-                                                            )}
-                                                        </div>
-                                                        <div className="col-span-2 flex justify-end gap-2">
-                                                            <Button
-                                                                type="button"
-                                                                variant="outline"
-                                                                size="icon"
-                                                                onClick={() => openEditKnowMoreSheet(idx)}
-                                                            >
-                                                                <Edit className="h-4 w-4" />
-                                                            </Button>
-                                                            <Button
-                                                                type="button"
-                                                                variant="destructive"
-                                                                size="icon"
-                                                                onClick={() => removeKnowMoreItem(idx)}
-                                                            >
-                                                                <Trash2 className="h-4 w-4" />
-                                                            </Button>
-                                                        </div>
-                                                    </div>
-                                                ))
+                                                    ),
+                                                )
                                             )}
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </section>
-
-                    </div>{/* fin columna izquierda */}
+                    </div>
+                    {/* fin columna izquierda */}
 
                     {/* ── Sidebar derecha — sticky ── */}
-                <aside className="hidden lg:block sticky top-10 self-start space-y-8">
+                    <aside className="sticky top-10 hidden space-y-8 self-start lg:block">
                         <div className="space-y-2">
-                            <p className="mb-4 text-xs font-bold tracking-widest uppercase">● Estado</p>
+                            <p className="mb-4 text-xs font-bold tracking-widest uppercase">
+                                ● Estado
+                            </p>
                             <div className="flex items-center justify-between rounded-2xl border p-4">
                                 <div>
-                                    <p className="text-sm font-medium">Landing activa</p>
-                                    <p className="text-xs text-muted-foreground">Visible para captación de leads</p>
+                                    <p className="text-sm font-medium">
+                                        Landing activa
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                        Visible para captación de leads
+                                    </p>
                                 </div>
                                 <Switch
                                     checked={data.is_active}
-                                    onCheckedChange={(checked) => setData('is_active', checked)}
+                                    onCheckedChange={(checked) =>
+                                        setData('is_active', checked)
+                                    }
                                 />
                             </div>
                         </div>
@@ -712,18 +914,29 @@ export default function FormLanding({ landing }: Props) {
                             title="● SEO"
                             values={{
                                 meta_title: data.metadata.meta_title,
-                                meta_description: data.metadata.meta_description,
-                                meta_keywords: data.metadata.meta_keywords ?? '',
+                                meta_description:
+                                    data.metadata.meta_description,
+                                meta_keywords:
+                                    data.metadata.meta_keywords ?? '',
                                 canonical_url: data.metadata.canonical_url,
                             }}
                             errors={{
                                 meta_title: errorFor('metadata.meta_title'),
-                                meta_description: errorFor('metadata.meta_description'),
-                                meta_keywords: errorFor('metadata.meta_keywords'),
-                                canonical_url: errorFor('metadata.canonical_url'),
+                                meta_description: errorFor(
+                                    'metadata.meta_description',
+                                ),
+                                meta_keywords: errorFor(
+                                    'metadata.meta_keywords',
+                                ),
+                                canonical_url: errorFor(
+                                    'metadata.canonical_url',
+                                ),
                             }}
                             onChange={(field, value) =>
-                                setData('metadata', { ...data.metadata, [field]: value as never })
+                                setData('metadata', {
+                                    ...data.metadata,
+                                    [field]: value as never,
+                                })
                             }
                             limits={{
                                 meta_title: 160,
@@ -742,7 +955,6 @@ export default function FormLanding({ landing }: Props) {
                             {processing ? 'Guardando...' : 'Guardar landing'}
                         </Button>
                     </aside>
-
                 </div>
             </form>
 
@@ -756,20 +968,28 @@ export default function FormLanding({ landing }: Props) {
                                 : `Editar diapositiva #${editingSlideIndex + 1}`}
                         </SheetTitle>
                         <SheetDescription>
-                            Configura el contenido del banner sin ocupar espacio en el formulario principal.
+                            Configura el contenido del banner sin ocupar espacio
+                            en el formulario principal.
                         </SheetDescription>
                     </SheetHeader>
 
                     <div className="space-y-4 px-4 pb-4">
                         <div className="flex items-center justify-between rounded-xl border p-3">
                             <div>
-                                <p className="text-sm font-medium">Estado de la diapositiva</p>
-                                <p className="text-xs text-muted-foreground">Controla si se muestra en el sitio</p>
+                                <p className="text-sm font-medium">
+                                    Estado de la diapositiva
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                    Controla si se muestra en el sitio
+                                </p>
                             </div>
                             <Switch
                                 checked={slideDraft.is_active}
                                 onCheckedChange={(checked) =>
-                                    setSlideDraft((prev) => ({ ...prev, is_active: checked }))
+                                    setSlideDraft((prev) => ({
+                                        ...prev,
+                                        is_active: checked,
+                                    }))
                                 }
                             />
                         </div>
@@ -782,9 +1002,18 @@ export default function FormLanding({ landing }: Props) {
                                     setSlideDraft((prev) => ({
                                         ...prev,
                                         type: value,
-                                        src_desktop: value === 'image' ? prev.src_desktop : null,
-                                        src_mobile: value === 'image' ? prev.src_mobile : null,
-                                        src_video: value === 'video' ? prev.src_video : null,
+                                        src_desktop:
+                                            value === 'image'
+                                                ? prev.src_desktop
+                                                : null,
+                                        src_mobile:
+                                            value === 'image'
+                                                ? prev.src_mobile
+                                                : null,
+                                        src_video:
+                                            value === 'video'
+                                                ? prev.src_video
+                                                : null,
                                     }))
                                 }
                             >
@@ -792,7 +1021,9 @@ export default function FormLanding({ landing }: Props) {
                                     <SelectValue placeholder="Seleccionar tipo" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="image">Imagen</SelectItem>
+                                    <SelectItem value="image">
+                                        Imagen
+                                    </SelectItem>
                                     <SelectItem value="video">Video</SelectItem>
                                 </SelectContent>
                             </Select>
@@ -803,7 +1034,10 @@ export default function FormLanding({ landing }: Props) {
                             <Input
                                 value={slideDraft.link_url ?? ''}
                                 onChange={(e) =>
-                                    setSlideDraft((prev) => ({ ...prev, link_url: e.target.value || null }))
+                                    setSlideDraft((prev) => ({
+                                        ...prev,
+                                        link_url: e.target.value || null,
+                                    }))
                                 }
                                 placeholder="https://..."
                             />
@@ -816,13 +1050,16 @@ export default function FormLanding({ landing }: Props) {
                                     <Upload
                                         value={slideDraft.src_desktop}
                                         onFileChange={(file) =>
-                                            setSlideDraft((prev) => ({ ...prev, src_desktop: file }))
+                                            setSlideDraft((prev) => ({
+                                                ...prev,
+                                                src_desktop: file,
+                                            }))
                                         }
                                         accept="image/*"
                                         type="image"
                                         spec="landing.banner"
                                         variant="desktop"
-                                        previewClassName="w-full aspect-[32/13]"
+                                        previewClassName="w-full aspect-[1680/550]"
                                     />
                                 </div>
                                 <div className="space-y-2">
@@ -830,7 +1067,10 @@ export default function FormLanding({ landing }: Props) {
                                     <Upload
                                         value={slideDraft.src_mobile}
                                         onFileChange={(file) =>
-                                            setSlideDraft((prev) => ({ ...prev, src_mobile: file }))
+                                            setSlideDraft((prev) => ({
+                                                ...prev,
+                                                src_mobile: file,
+                                            }))
                                         }
                                         accept="image/*"
                                         type="image"
@@ -846,7 +1086,10 @@ export default function FormLanding({ landing }: Props) {
                                 <Upload
                                     value={slideDraft.src_video}
                                     onFileChange={(file) =>
-                                        setSlideDraft((prev) => ({ ...prev, src_video: file }))
+                                        setSlideDraft((prev) => ({
+                                            ...prev,
+                                            src_video: file,
+                                        }))
                                     }
                                     accept="video/*"
                                     type="video"
@@ -857,7 +1100,11 @@ export default function FormLanding({ landing }: Props) {
                     </div>
 
                     <SheetFooter>
-                        <Button type="button" variant="outline" onClick={() => setIsSlideSheetOpen(false)}>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setIsSlideSheetOpen(false)}
+                        >
                             Cancelar
                         </Button>
                         <Button type="button" onClick={saveSlideDraft}>
@@ -868,7 +1115,10 @@ export default function FormLanding({ landing }: Props) {
             </Sheet>
 
             {/* ── Sheet: conoce más ── */}
-            <Sheet open={isKnowMoreSheetOpen} onOpenChange={setIsKnowMoreSheetOpen}>
+            <Sheet
+                open={isKnowMoreSheetOpen}
+                onOpenChange={setIsKnowMoreSheetOpen}
+            >
                 <SheetContent className="sm:max-w-xl" side="right">
                     <SheetHeader>
                         <SheetTitle>
@@ -877,7 +1127,8 @@ export default function FormLanding({ landing }: Props) {
                                 : `Editar entrada #${editingKnowMoreIndex + 1}`}
                         </SheetTitle>
                         <SheetDescription>
-                            Completa el contenido de la sección "Conoce más" sin ocupar espacio en el formulario principal.
+                            Completa el contenido de la sección "Conoce más" sin
+                            ocupar espacio en el formulario principal.
                         </SheetDescription>
                     </SheetHeader>
 
@@ -887,7 +1138,10 @@ export default function FormLanding({ landing }: Props) {
                             <Input
                                 value={knowMoreDraft.title}
                                 onChange={(e) =>
-                                    setKnowMoreDraft((prev) => ({ ...prev, title: e.target.value }))
+                                    setKnowMoreDraft((prev) => ({
+                                        ...prev,
+                                        title: e.target.value,
+                                    }))
                                 }
                             />
                         </div>
@@ -897,7 +1151,10 @@ export default function FormLanding({ landing }: Props) {
                             <Textarea
                                 value={knowMoreDraft.description}
                                 onChange={(e) =>
-                                    setKnowMoreDraft((prev) => ({ ...prev, description: e.target.value }))
+                                    setKnowMoreDraft((prev) => ({
+                                        ...prev,
+                                        description: e.target.value,
+                                    }))
                                 }
                                 rows={4}
                             />
@@ -908,18 +1165,25 @@ export default function FormLanding({ landing }: Props) {
                             <Upload
                                 value={knowMoreDraft.image}
                                 onFileChange={(file) =>
-                                    setKnowMoreDraft((prev) => ({ ...prev, image: file }))
+                                    setKnowMoreDraft((prev) => ({
+                                        ...prev,
+                                        image: file,
+                                    }))
                                 }
                                 accept="image/*"
                                 type="image"
                                 spec="landing.knowMore"
-                                previewClassName="w-full aspect-[16/7]"
+                                previewClassName="w-full aspect-[1256/514]"
                             />
                         </div>
                     </div>
 
                     <SheetFooter>
-                        <Button type="button" variant="outline" onClick={() => setIsKnowMoreSheetOpen(false)}>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setIsKnowMoreSheetOpen(false)}
+                        >
                             Cancelar
                         </Button>
                         <Button type="button" onClick={saveKnowMoreDraft}>

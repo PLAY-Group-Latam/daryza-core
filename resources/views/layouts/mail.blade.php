@@ -113,8 +113,8 @@
         .btn-primary {
             display: inline-block;
             padding: 15px 30px;
-            background-color: #dc3545;
-            color: #ffffff;
+            background-color: #000000;
+            color: #ffffff !important;
             text-decoration: none;
             border-radius: 16px;
             font-weight: bold;

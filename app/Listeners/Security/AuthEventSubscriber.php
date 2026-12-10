@@ -3,6 +3,7 @@
 namespace App\Listeners\Security;
 
 use App\Http\Web\Middleware\Auth\EnsureMfaIsVerified;
+use App\Support\Security\PanelSessionHint;
 use App\Support\Security\SecurityLog;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Lockout;
@@ -42,6 +43,7 @@ class AuthEventSubscriber
         }
 
         SecurityLog::event('auth.login', ['user_id' => $event->user->getAuthIdentifier(), 'email' => $event->user->email ?? null]);
+        PanelSessionHint::remember();
     }
 
     public function onFailed(Failed $event): void
@@ -63,6 +65,9 @@ class AuthEventSubscriber
         if ($event->guard !== 'web' || ! $event->user) {
             return;
         }
+
+        // Cierre voluntario (o forzado): al volver al login no se avisa de inactividad.
+        PanelSessionHint::forget();
 
         SecurityLog::event('auth.logout', ['user_id' => $event->user->getAuthIdentifier()]);
     }

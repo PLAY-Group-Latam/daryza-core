@@ -1,6 +1,7 @@
 'use client';
 
 import InputError from '@/components/input-error';
+import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -11,7 +12,6 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import customers from '@/routes/customers';
 import { Customer } from '@/types/customers';
@@ -62,9 +62,8 @@ export function ModalChangePassword({ customer }: Props) {
                                 <Label htmlFor="password">
                                     Nueva contraseña
                                 </Label>
-                                <Input
+                                <PasswordInput
                                     id="password"
-                                    type="password"
                                     name="password"
                                     placeholder="••••••••"
                                     autoFocus
@@ -76,9 +75,8 @@ export function ModalChangePassword({ customer }: Props) {
                                 <Label htmlFor="password_confirmation">
                                     Confirmar contraseña
                                 </Label>
-                                <Input
+                                <PasswordInput
                                     id="password_confirmation"
-                                    type="password"
                                     name="password_confirmation"
                                     placeholder="••••••••"
                                 />

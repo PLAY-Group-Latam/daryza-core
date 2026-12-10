@@ -56,15 +56,6 @@ export interface BannerDynamicContent {
   slides: BannerSlide[];
 }
 
-export interface BrandItem {
-  image: FileOrString;
-  name:  string;
-}
-
-export interface BrandsContent {
-  brands: BrandItem[];
-}
-
 export interface ImagenPromocionalContent {
   link_url:      string | null;
   image_desktop: FileOrString;

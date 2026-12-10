@@ -3,15 +3,14 @@
 namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
-use App\Actions\Fortify\EnsureTurnstileIsValid;
 use App\Actions\Fortify\LoginRateLimiter;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Http\Web\Responses\GenericPasswordResetLinkResponse;
 use App\Models\User;
-use App\Support\Security\Turnstile;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Inertia\Inertia;
@@ -81,11 +80,10 @@ class FortifyServiceProvider extends ServiceProvider
             return $user && $user->is_active && $passwordOk ? $user : null;
         });
 
-        // Turnstile se valida antes de comprobar la contraseña; el bloqueo por intentos fallidos
-        // (EnsureLoginIsNotThrottled + LoginRateLimiter) va primero.
+        // El bloqueo por intentos fallidos (EnsureLoginIsNotThrottled + LoginRateLimiter) va primero.
+        // Sin Turnstile en el login del panel: lo protegen el bloqueo por intentos y la 2FA obligatoria.
         Fortify::authenticateThrough(fn (Request $request) => array_filter([
             EnsureLoginIsNotThrottled::class,
-            EnsureTurnstileIsValid::class,
             config('fortify.lowercase_usernames') ? CanonicalizeUsername::class : null,
             Features::enabled(Features::twoFactorAuthentication()) ? RedirectIfTwoFactorAuthenticatable::class : null,
             AttemptToAuthenticate::class,
@@ -101,13 +99,21 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'status' => $request->session()->get('status'),
-            'turnstileSiteKey' => Turnstile::siteKey(),
         ]));
 
-        Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
-            'email' => $request->email,
-            'token' => $request->route('token'),
-        ]));
+        Fortify::resetPasswordView(function (Request $request) {
+            // El enlace es de un solo uso y caduca: se comprueba al abrirlo para no mostrar
+            // un formulario que luego fallará. Mismo resultado si el correo no existe.
+            $user = User::where('email', (string) $request->email)->first();
+            $tokenValid = $user !== null
+                && Password::broker()->tokenExists($user, (string) $request->route('token'));
+
+            return Inertia::render('auth/reset-password', [
+                'email' => $request->email,
+                'token' => $request->route('token'),
+                'tokenValid' => $tokenValid,
+            ]);
+        });
 
         Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('auth/forgot-password', [
             'status' => $request->session()->get('status'),
@@ -129,7 +135,17 @@ class FortifyServiceProvider extends ServiceProvider
     {
         // REQ-02 IAM-03: 5 códigos MFA por sesión de login + IP cada 15 minutos.
         RateLimiter::for('two-factor', function (Request $request) {
-            return Limit::perMinutes(15, 5)->by($request->session()->get('login.id').'|'.$request->ip());
+            return Limit::perMinutes(15, 5)
+                ->by($request->session()->get('login.id').'|'.$request->ip())
+                // En vez de la página genérica "429 Too Many Requests", se vuelve al desafío
+                // con el aviso bajo el campo (sirve tanto para el código como para el de recuperación).
+                ->response(function (Request $request, array $headers) {
+                    $minutes = (int) max(1, ceil(((int) ($headers['Retry-After'] ?? 900)) / 60));
+                    $message = "Demasiados intentos. Podrás volver a intentarlo en {$minutes} minuto(s).";
+
+                    return redirect()->route('two-factor.login')
+                        ->withErrors(['code' => $message, 'recovery_code' => $message]);
+                });
         });
 
         // REQ-02 IAM-04: límite adicional por IP (frena ataques contra muchos emails).

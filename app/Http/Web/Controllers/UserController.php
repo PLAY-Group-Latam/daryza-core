@@ -75,6 +75,26 @@ class UserController extends Controller
         }
     }
 
+    /**
+     * REQ-02 IAM-03: reiniciar la 2FA de otro usuario desde el panel (sin entrar al servidor).
+     */
+    public function resetMfa(User $user): RedirectResponse
+    {
+        try {
+            $this->userService->resetMfa($user, request()->user());
+
+            return back()->with('flash', [
+                'type' => 'success',
+                'message' => "Verificación en dos pasos reiniciada. Se avisó a {$user->email} por correo.",
+            ]);
+        } catch (\DomainException $e) {
+            return back()->with('flash', [
+                'type' => 'error',
+                'message' => $e->getMessage(),
+            ]);
+        }
+    }
+
     public function activate(User $user): RedirectResponse
     {
         $this->userService->activate($user, request()->user());

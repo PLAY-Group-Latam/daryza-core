@@ -247,20 +247,19 @@ it('bloquea el desafío MFA tras 5 códigos erróneos', function () {
         $this->post(route('two-factor.login.store'), ['code' => '00000'.$i])->assertRedirect();
     }
 
-    $this->post(route('two-factor.login.store'), ['code' => '000006'])->assertTooManyRequests();
+    // Sigue bloqueado, pero vuelve al desafío con el aviso en vez de la página 429.
+    $this->post(route('two-factor.login.store'), ['code' => '000006'])
+        ->assertRedirect(route('two-factor.login'))
+        ->assertSessionHasErrors(['code' => 'Demasiados intentos. Podrás volver a intentarlo en 15 minuto(s).']);
 });
 
-it('rechaza el login sin token de Turnstile o con uno inválido', function () {
+it('el login del panel no exige Turnstile (lo protegen el bloqueo por intentos y la 2FA)', function () {
     $user = User::factory()->withoutTwoFactor()->create();
 
-    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
-        ->assertSessionHasErrors('email');
-    $this->assertGuest();
-
     $this->failTurnstile()
-        ->post(route('login.store'), ['email' => $user->email, 'password' => 'password'] + TURNSTILE_OK)
-        ->assertSessionHasErrors('email');
-    $this->assertGuest();
+        ->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+        ->assertSessionHasNoErrors();
+    $this->assertAuthenticatedAs($user);
 });
 
 it('responde igual al pedir el reset de un correo que existe y de uno que no', function () {

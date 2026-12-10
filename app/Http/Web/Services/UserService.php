@@ -3,6 +3,7 @@
 namespace App\Http\Web\Services;
 
 use App\Models\User;
+use App\Notifications\TwoFactorResetNotification;
 use App\Support\Security\SecurityLog;
 use Illuminate\Support\Facades\Hash;
 
@@ -59,6 +60,35 @@ class UserService
         $user->forceFill(['is_active' => false])->save();
 
         SecurityLog::event('user.deactivated', ['user_id' => $user->id, 'by' => $by?->id]);
+
+        return $user;
+    }
+
+    /**
+     * REQ-02 IAM-03: reinicia la 2FA (p. ej. perdió el teléfono y los códigos de recuperación).
+     * En su siguiente login deberá configurarla de nuevo. No toca la contraseña.
+     *
+     * @param  string|null  $byLabel  quién lo autoriza cuando no hay usuario (consola)
+     */
+    public function resetMfa(User $user, ?User $by = null, ?string $byLabel = null): User
+    {
+        if ($by && $by->is($user)) {
+            throw new \DomainException('No puedes reiniciar tu propia verificación en dos pasos.');
+        }
+
+        if ($by && $user->isSuperAdmin() && ! $by->isSuperAdmin()) {
+            throw new \DomainException('Solo un super administrador puede reiniciar la verificación de otro super administrador.');
+        }
+
+        $user->forceFill([
+            'two_factor_secret' => null,
+            'two_factor_recovery_codes' => null,
+            'two_factor_confirmed_at' => null,
+        ])->save();
+
+        SecurityLog::event('mfa.reset', ['user_id' => $user->id, 'by' => $by?->id ?? $byLabel ?? 'console']);
+
+        $user->notify(new TwoFactorResetNotification);
 
         return $user;
     }
