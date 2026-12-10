@@ -19,7 +19,7 @@ interface TwoFactorProps {
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'Autenticación de dos factores',
+        title: 'Autenticación 2FA',
         href: show.url(),
     },
 ];

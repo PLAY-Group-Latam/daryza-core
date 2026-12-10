@@ -27,7 +27,7 @@ const sidebarNavItems: SettingsNavItem[] = [
         icon: null,
     },
     {
-        title: 'Autenticación de dos factores',
+        title: 'Autenticación 2FA',
         href: show(),
         icon: null,
     },
