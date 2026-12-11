@@ -251,21 +251,21 @@ export default function TwoFactorSetupModal({
         description: string;
         buttonText: string;
     }>(() => {
-        if (twoFactorEnabled) {
-            return {
-                title: 'Autenticación de dos factores activada',
-                description:
-                    'La autenticación de dos factores ya está activa. Escanea el código QR o ingresa la clave en tu app autenticadora.',
-                buttonText: 'Cerrar',
-            };
-        }
-
         if (showVerificationStep) {
             return {
                 title: 'Verificar código de autenticación',
                 description:
                     'Ingresa el código de 6 dígitos de tu app autenticadora',
                 buttonText: 'Continuar',
+            };
+        }
+
+        if (twoFactorEnabled) {
+            return {
+                title: 'Autenticación de dos factores activada',
+                description:
+                    'La autenticación de dos factores ya está activa. Escanea el código QR o ingresa la clave en tu app autenticadora.',
+                buttonText: 'Cerrar',
             };
         }
 
@@ -287,13 +287,15 @@ export default function TwoFactorSetupModal({
         onClose();
     }, [requiresConfirmation, clearSetupData, onClose]);
 
-    const resetModalState = useCallback(() => {
-        setShowVerificationStep(false);
-
-        if (twoFactorEnabled) {
-            clearSetupData();
+    // Se vuelve al primer paso al abrir (no al cerrar), así el contenido no
+    // cambia durante la animación de cierre.
+    const [wasOpen, setWasOpen] = useState<boolean>(isOpen);
+    if (isOpen !== wasOpen) {
+        setWasOpen(isOpen);
+        if (isOpen) {
+            setShowVerificationStep(false);
         }
-    }, [twoFactorEnabled, clearSetupData]);
+    }
 
     useEffect(() => {
         if (isOpen && !qrCodeSvg) {
@@ -302,9 +304,17 @@ export default function TwoFactorSetupModal({
     }, [isOpen, qrCodeSvg, fetchSetupData]);
 
     const handleClose = useCallback(() => {
-        resetModalState();
+        if (twoFactorEnabled) {
+            clearSetupData();
+        }
         onClose();
-    }, [onClose, resetModalState]);
+    }, [twoFactorEnabled, clearSetupData, onClose]);
+
+    // Código correcto: el QR y la clave ya no sirven, se limpian y se cierra.
+    const handleConfirmed = useCallback(() => {
+        clearSetupData();
+        onClose();
+    }, [clearSetupData, onClose]);
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
@@ -320,7 +330,7 @@ export default function TwoFactorSetupModal({
                 <div className="flex flex-col items-center space-y-5">
                     {showVerificationStep ? (
                         <TwoFactorVerificationStep
-                            onClose={onClose}
+                            onClose={handleConfirmed}
                             onBack={() => setShowVerificationStep(false)}
                         />
                     ) : (

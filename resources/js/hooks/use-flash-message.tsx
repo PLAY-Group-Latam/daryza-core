@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
@@ -6,7 +5,7 @@ import { toast } from 'sonner';
 export const useFlashMessage = () => {
     const { props } = usePage();
     const flash = props.flash as { success?: string; error?: string };
-    const errors = props.errors as Record<string, string>;
+    const errors = props.errors as Record<string, unknown>;
 
     useEffect(() => {
         // 1. Mensajes Flash de Sesión
@@ -19,14 +18,17 @@ export const useFlashMessage = () => {
         }
 
         // 2. Errores de Validación (Todos)
-        const errorEntries = Object.entries(errors);
+        // Los error bags (p. ej. Fortify: confirmTwoFactorAuthentication)
+        // llegan anidados como { bag: { campo: mensaje } }, así que se aplanan.
+        const flatten = (value: unknown): string[] => {
+            if (typeof value === 'string') return [value];
+            if (Array.isArray(value)) return value.flatMap(flatten);
+            if (value && typeof value === 'object') {
+                return Object.values(value).flatMap(flatten);
+            }
+            return [];
+        };
 
-        if (errorEntries.length > 0) {
-            errorEntries.forEach(([_, message]) => {
-                // Mostramos un toast por cada error
-                toast.error(message);
-                // Si quieres ser más específico: toast.error(`${field}: ${message}`);
-            });
-        }
+        flatten(errors ?? {}).forEach((message) => toast.error(message));
     }, [flash, errors]);
 };
