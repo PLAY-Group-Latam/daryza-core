@@ -47,7 +47,7 @@ class ImportWpPosts extends Command
 
         foreach ($posts as $p) {
             if (! $dry) {
-                DB::transaction(fn () => $this->importPost($p, $base));
+                DB::transaction(fn() => $this->importPost($p, $base));
             }
             if (! $this->option('skip-media')) {
                 $this->syncMedia($p, $base, $dry);
@@ -173,7 +173,7 @@ class ImportWpPosts extends Command
             ]
         );
 
-        $tags = collect($terms[1] ?? [])->pluck('name')->map(fn ($n) => html_entity_decode($n))->all();
+        $tags = collect($terms[1] ?? [])->pluck('name')->map(fn($n) => html_entity_decode($n))->all();
 
         // meta_keywords es varchar(255): metemos tags completos hasta donde quepan
         $keywords = '';
@@ -203,14 +203,14 @@ class ImportWpPosts extends Command
         ])->save();
 
         $categoryIds = collect($terms[0] ?? [])->map(
-            fn ($c) => BlogCategory::firstOrCreate(['name' => html_entity_decode($c['name'])])->id
+            fn($c) => BlogCategory::firstOrCreate(['name' => html_entity_decode($c['name'])])->id
         )->all();
 
         $blog->categories()->sync($categoryIds);
 
         // Fechas reales de WP (vienen en UTC); se guardan en la zona de la app (America/Lima)
         $tz  = config('app.timezone');
-        $fmt = fn (string $utc) => \Illuminate\Support\Carbon::parse($utc, 'UTC')
+        $fmt = fn(string $utc) => \Illuminate\Support\Carbon::parse($utc, 'UTC')
             ->setTimezone($tz)->format('Y-m-d H:i:s');
 
         $blog->newQuery()->whereKey($blog->getKey())->toBase()->update([
@@ -271,6 +271,12 @@ class ImportWpPosts extends Command
         $tmp = null;
         try {
             $res = Http::timeout(60)->retry(3, 1000)->get($base . $path)->throw();
+
+            // SiteGround responde 202 + HTML (captcha) a clientes que no son navegador: no es el archivo
+            $type = strtolower((string) $res->header('Content-Type'));
+            if ($res->status() !== 200 || str_contains($type, 'text/html')) {
+                throw new \RuntimeException('captcha o respuesta no válida (HTTP ' . $res->status() . ', ' . ($type ?: 'sin tipo') . ')');
+            }
 
             $tmp = tempnam(sys_get_temp_dir(), 'wpm_');
             file_put_contents($tmp, $res->body());
