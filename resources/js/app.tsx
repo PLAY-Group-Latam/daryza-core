@@ -4,6 +4,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Toaster } from './components/ui/sonner';
 import { initializeTheme } from './hooks/use-appearance';
 import { initializeActionLock } from './hooks/use-action-lock';
 import { initializeUploadGuard } from './lib/image-specs/upload-guard';
@@ -23,6 +24,13 @@ createInertiaApp({
         root.render(
             <StrictMode>
                 <App {...props} />
+                {/*
+                 * El Toaster vive en la raíz y no dentro de AppLayout: cada página
+                 * monta su propio AppLayout, y si el Toaster se desmonta al navegar,
+                 * sonner vuelve a mostrar los toasts que seguían activos (el toast
+                 * "se queda pegado" y reaparece en cada página).
+                 */}
+                <Toaster position="top-center" richColors theme="light" />
             </StrictMode>,
         );
     },
