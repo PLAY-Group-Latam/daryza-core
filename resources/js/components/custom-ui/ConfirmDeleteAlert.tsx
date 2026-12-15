@@ -75,7 +75,14 @@ export function ConfirmDeleteAlert({
                         toast.success('Eliminado correctamente.');
                         onSuccess?.();
                     }}
-                    onError={() => toast.error('Ocurrió un error al eliminar.')}
+                    onError={(errors) => {
+                        // Muestra el mensaje real del backend (p. ej. "No se puede
+                        // eliminar una marca con productos asociados.") si viene uno.
+                        const message = Object.values(errors ?? {}).find(
+                            (value) => typeof value === 'string' && value.trim() !== '',
+                        );
+                        toast.error(message ?? 'Ocurrió un error al eliminar.');
+                    }}
                 >
                     {({ processing }) => (
                         <>
