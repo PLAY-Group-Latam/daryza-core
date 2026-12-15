@@ -69,19 +69,21 @@ export function ConfirmDeleteAlert({
                 <Form
                     method={method}
                     action={url}
-                    onSuccess={() => {
+                    onSuccess={(page) => {
                         setInput('');
                         setOpen(false);
-                        toast.success('Eliminado correctamente.');
+                        // Los mensajes flash del backend (success/error) y los errores
+                        // de validación ya los muestra useFlashMessage en AppLayout.
+                        // Solo mostramos el genérico si el backend no envió ninguno,
+                        // para no duplicar toasts.
+                        const flash = (page?.props?.flash ?? {}) as {
+                            success?: string;
+                            error?: string;
+                        };
+                        if (!flash.success && !flash.error) {
+                            toast.success('Eliminado correctamente.');
+                        }
                         onSuccess?.();
-                    }}
-                    onError={(errors) => {
-                        // Muestra el mensaje real del backend (p. ej. "No se puede
-                        // eliminar una marca con productos asociados.") si viene uno.
-                        const message = Object.values(errors ?? {}).find(
-                            (value) => typeof value === 'string' && value.trim() !== '',
-                        );
-                        toast.error(message ?? 'Ocurrió un error al eliminar.');
                     }}
                 >
                     {({ processing }) => (

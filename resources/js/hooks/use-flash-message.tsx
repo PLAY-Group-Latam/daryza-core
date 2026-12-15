@@ -9,12 +9,15 @@ export const useFlashMessage = () => {
 
     useEffect(() => {
         // 1. Mensajes Flash de Sesión
+        // Se usa el texto como id: si el mismo mensaje se dispara dos veces
+        // (re-render, recarga parcial, etc.), sonner actualiza el toast
+        // existente en lugar de apilar uno nuevo.
         if (flash?.success) {
-            toast.success(flash.success);
+            toast.success(flash.success, { id: `flash-success:${flash.success}` });
         }
 
         if (flash?.error) {
-            toast.error(flash.error);
+            toast.error(flash.error, { id: `flash-error:${flash.error}` });
         }
 
         // 2. Errores de Validación (Todos)
@@ -29,6 +32,8 @@ export const useFlashMessage = () => {
             return [];
         };
 
-        flatten(errors ?? {}).forEach((message) => toast.error(message));
+        flatten(errors ?? {}).forEach((message) =>
+            toast.error(message, { id: `validation:${message}` }),
+        );
     }, [flash, errors]);
 };

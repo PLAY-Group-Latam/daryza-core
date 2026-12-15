@@ -43,7 +43,6 @@ export default function SeoEdit({ seo }: { seo: Seo }) {
             onStart: () => setIsSubmitting(true),
             onFinish: () => setIsSubmitting(false),
             onSuccess: () => toast.success('SEO actualizado correctamente'),
-            onError: (err) => Object.values(err).forEach((msg: any) => toast.error(msg)),
         });
     };
 
