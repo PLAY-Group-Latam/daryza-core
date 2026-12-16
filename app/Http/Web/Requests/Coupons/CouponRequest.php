@@ -2,6 +2,7 @@
 
 namespace App\Http\Web\Requests\Coupons;
 
+use App\Support\ShopDate;
 use Illuminate\Foundation\Http\FormRequest;
 use App\Enums\Coupon\CouponScope;
 use App\Enums\Coupon\CouponDiscountType;
@@ -153,8 +154,8 @@ class CouponRequest extends FormRequest
             'usage_limit_per_user'    => isset($data['usage_limit_per_user']) && is_numeric($data['usage_limit_per_user'])
                 ? (int) $data['usage_limit_per_user']
                 : null,
-            'valid_from'              => $this->formatDate($data['valid_from'] ?? null),
-            'valid_until'             => $this->formatDate($data['valid_until'] ?? null),
+            'valid_from'              => ShopDate::start($data['valid_from'] ?? null),
+            'valid_until'             => ShopDate::end($data['valid_until'] ?? null),
             'product_ids'             => $this->parseArray($data['product_ids'] ?? null),
             'category_ids'            => $this->parseArray($data['category_ids'] ?? null),
             'pack_ids'                => $this->parseArray($data['pack_ids'] ?? null),
@@ -182,13 +183,6 @@ class CouponRequest extends FormRequest
                 );
             }
         });
-    }
-
-    private function formatDate(?string $date): ?string
-    {
-        if (!$date) return null;
-        $parsed = date_create($date);
-        return $parsed ? $parsed->format('Y-m-d H:i:s') : $date;
     }
 
     private function parseArray(mixed $value): array

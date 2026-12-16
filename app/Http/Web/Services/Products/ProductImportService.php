@@ -184,7 +184,7 @@ class ProductImportService
    * Identidad de la variante: producto + SKU Daryza + combinación de atributos.
    * El SKU Daryza PUEDE repetirse dentro del mismo producto (ej. "Unidad" y "Caja x 5"
    * comparten SKU); lo que no puede repetirse es la combinación de atributos.
-   * El SKU de proveedor es único (lo valida el import y la BD).
+   * El SKU de proveedor también puede repetirse (regla de negocio).
    */
   public function createVariant(Product $product, array $data, ?string &$status = null, array $attributes = []): ProductVariant
   {
@@ -369,41 +369,6 @@ class ProductImportService
     $status = 'created';
     return ProductVariant::create($variantData);
   }
-
-  /**
-   * Busca una variante (de otro producto o de otra combinación) que ya use el
-   * SKU de proveedor indicado. El SKU de proveedor es único.
-   */
-  public function findSkuSupplierConflict(
-    string $supplierSku,
-    string $productId,
-    string $sku,
-    array $attributes = []
-  ): ?ProductVariant {
-    $normalized = trim($supplierSku);
-    if ($normalized === '') {
-      return null;
-    }
-
-    $query = ProductVariant::withTrashed()->where('sku_supplier', $normalized);
-
-    if ($productId !== '') {
-      $candidates = ProductVariant::withTrashed()
-        ->where('product_id', $productId)
-        ->where('sku', $sku)
-        ->with('attributes.attribute')
-        ->get();
-
-      // La variante "propia" es la que tiene la misma combinación de atributos.
-      $own = $this->matchVariantByAttributes($candidates, $attributes);
-      if ($own) {
-        $query->where('id', '!=', $own->id);
-      }
-    }
-
-    return $query->first();
-  }
-
 
   /**
    * Asociar especificaciones técnicas a una variante

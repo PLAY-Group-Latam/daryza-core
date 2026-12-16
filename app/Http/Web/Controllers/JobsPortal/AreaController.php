@@ -10,6 +10,7 @@ use App\Http\Web\Services\JobsPortal\AreaService;
 use App\Models\JobsPortal\Area;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -57,7 +58,11 @@ class AreaController extends Controller
 
     public function destroy(Area $area): RedirectResponse
     {
-        $this->service->delete($area);
+        try {
+            $this->service->delete($area);
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors());
+        }
 
         return redirect()->route('admin.jobs.departments.index')->with('success', 'Área eliminada correctamente.');
     }

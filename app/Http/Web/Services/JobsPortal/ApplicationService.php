@@ -7,6 +7,7 @@ use App\Models\JobsPortal\Application;
 use App\Models\JobsPortal\Job;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use App\Mail\Job\JobApplicationReceived;
 use App\Jobs\SendEmailJob;
 use App\Mail\Job\JobsRequest as JobsRequestMail;
 use App\Models\Settings\DestinationEmail;
@@ -63,9 +64,16 @@ class ApplicationService
 
             $adminEmail = $this->destinationEmailResolver->resolve(DestinationEmail::PAGE_WORK_WITH_US);
 
+            // Aviso al equipo (Admin → Correos de destino → "Trabajos")
             SendEmailJob::dispatch(
                 new JobsRequestMail($application->toArray()),
                 $adminEmail
+            );
+
+            // Confirmación al candidato
+            SendEmailJob::dispatch(
+                new JobApplicationReceived($application->toArray()),
+                $application->email
             );
 
             return $application;

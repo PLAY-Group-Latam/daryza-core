@@ -5,6 +5,8 @@ namespace App\Models\Products;
 use App\Casts\SafeHtml;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+use App\Support\ShopDate;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,6 +15,20 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ProductPack extends Model
 {
+    /**
+     * Vigencia en hora de Perú: "desde" = inicio del día, "hasta" = fin del día.
+     * Ver App\Support\ShopDate.
+     */
+    protected function promoStartAt(): Attribute
+    {
+        return Attribute::make(set: fn ($value) => ShopDate::start($value));
+    }
+
+    protected function promoEndAt(): Attribute
+    {
+        return Attribute::make(set: fn ($value) => ShopDate::end($value));
+    }
+
     use HasUlids, SoftDeletes;
 
     protected $appends = ['active_price', 'final_price'];

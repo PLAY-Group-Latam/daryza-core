@@ -96,6 +96,9 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => 'prefer',
+            // Misma zona horaria que la app: NOW() y los valores por defecto de la BD
+            // quedan en hora de Perú (el contenedor postgres usa UTC por defecto).
+            'timezone' => env('DB_TIMEZONE', 'America/Lima'),
         ],
 
         'sqlsrv' => [

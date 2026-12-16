@@ -52,6 +52,7 @@ import { toast } from 'sonner';
 import { DatePicker } from '../DatePicker';
 import { AsyncMultiSelectCustomers } from './AsyncMultiSelectCustomers';
 import { AsyncMultiSelectProducts } from './AsyncMultiSelectProducts';
+import { format } from 'date-fns';
 
 // ─── Schema ───────────────────────────────────────────────
 
@@ -301,9 +302,13 @@ export function CouponForm({ coupon }: CouponFormProps) {
         setIsSubmitting(true);
         const payload = {
             ...data,
-            valid_from: data.valid_from ? data.valid_from.toISOString() : null,
+            // Solo la fecha elegida: el backend la toma en hora de Perú
+            // (desde = 00:00, hasta = 23:59:59).
+            valid_from: data.valid_from
+                ? format(data.valid_from, 'yyyy-MM-dd')
+                : null,
             valid_until: data.valid_until
-                ? data.valid_until.toISOString()
+                ? format(data.valid_until, 'yyyy-MM-dd')
                 : null,
             product_ids: data.scope === 'product' ? data.product_ids : [],
             category_ids: data.scope === 'category' ? data.category_ids : [],

@@ -4,12 +4,28 @@ namespace App\Models\Products;
 
 use App\Models\Orders\OrderItem;
 use Illuminate\Database\Eloquent\Model;
+use App\Support\ShopDate;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class ProductVariant extends Model
 {
+    /**
+     * Vigencia en hora de Perú: "desde" = inicio del día, "hasta" = fin del día.
+     * Ver App\Support\ShopDate.
+     */
+    protected function promoStartAt(): Attribute
+    {
+        return Attribute::make(set: fn ($value) => ShopDate::start($value));
+    }
+
+    protected function promoEndAt(): Attribute
+    {
+        return Attribute::make(set: fn ($value) => ShopDate::end($value));
+    }
+
     use SoftDeletes, HasUlids, HasFactory;
 
     protected $table = 'product_variants';

@@ -1,6 +1,7 @@
 // utils/buildFormData.ts
 import { Media } from '@/types/products/media';
 import { ProductFormValues } from '../../schema';
+import { format } from 'date-fns';
 
 export function buildFormData(
     data: ProductFormValues,
@@ -54,13 +55,17 @@ export function buildFormData(
 
         if (variant.promo_price !== undefined)
             fd.append(`${p}[promo_price]`, String(variant.promo_price));
+        // Solo la fecha elegida: el backend la toma en hora de Perú (inicio/fin del día).
         if (variant.promo_start_at)
             fd.append(
                 `${p}[promo_start_at]`,
-                variant.promo_start_at.toISOString(),
+                format(variant.promo_start_at, 'yyyy-MM-dd'),
             );
         if (variant.promo_end_at)
-            fd.append(`${p}[promo_end_at]`, variant.promo_end_at.toISOString());
+            fd.append(
+                `${p}[promo_end_at]`,
+                format(variant.promo_end_at, 'yyyy-MM-dd'),
+            );
 
         // — Media —
         // El índice `mi` representa la posición tras el drag & drop.

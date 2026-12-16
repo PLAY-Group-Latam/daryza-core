@@ -206,7 +206,7 @@ export default function TableList({ data, filters }: TableListProps) {
             data={data}
             onSearch={handleSearch}
             initialSearch={filters?.search}
-            placeholder="Buscar por nombre o sku daryza..."
+            placeholder="Buscar por nombre, código, SKU Daryza o SKU proveedor..."
         />
     );
 }

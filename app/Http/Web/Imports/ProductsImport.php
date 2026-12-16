@@ -88,13 +88,6 @@ class ProductsImport implements ToCollection, WithChunkReading, WithEvents, With
     private array $seenSkus = [];
 
     /**
-     * SKUs de proveedor ya vistos en el archivo: sku => fila de Excel.
-     *
-     * @var array<string, int>
-     */
-    private array $seenSupplierSkus = [];
-
-    /**
      * Estado entre chunks: último código válido procesado.
      */
     private ?string $lastCode = null;
@@ -526,52 +519,7 @@ class ProductsImport implements ToCollection, WithChunkReading, WithEvents, With
 
                 $this->seenVariantCombinations[$code][$combinationKey] = $excelRow;
             }
-            // El SKU de proveedor no puede repetirse (ni en el archivo ni en BD).
-            $supplierSku = trim((string) ($mapped['variant']['sku_supplier'] ?? ''));
-            if ($supplierSku !== '') {
-                $supplierKey = strtoupper($supplierSku);
-
-                if (isset($this->seenSupplierSkus[$supplierKey])) {
-                    $this->registerRowError(
-                        $excelRow,
-                        "El SKU de proveedor {$supplierSku} está repetido (ya aparece en la fila {$this->seenSupplierSkus[$supplierKey]}).",
-                        [
-                            'codigo' => $code,
-                            'sku_proveedor' => $supplierSku,
-                            'fila_original' => $this->seenSupplierSkus[$supplierKey],
-                        ],
-                        [ProductImportRowMapper::HEADER_SKU_SUPPLIER],
-                        $row
-                    );
-
-                    continue;
-                }
-
-                $supplierConflict = $service->findSkuSupplierConflict(
-                    $supplierSku,
-                    (string) ($productId ?? ''),
-                    (string) $sku_daryza,
-                    $mapped['attributes'] ?? []
-                );
-
-                if ($supplierConflict) {
-                    $this->registerRowError(
-                        $excelRow,
-                        'El SKU de proveedor ya está en uso por otra variante.',
-                        [
-                            'codigo' => $code,
-                            'sku_proveedor' => $supplierSku,
-                            'variante_conflicto_id' => $supplierConflict->id,
-                        ],
-                        [ProductImportRowMapper::HEADER_SKU_SUPPLIER],
-                        $row
-                    );
-
-                    continue;
-                }
-
-                $this->seenSupplierSkus[$supplierKey] = $excelRow;
-            }
+            // SKU Daryza y SKU de proveedor pueden repetirse (regla de negocio).
 
             if ($this->dryRun) {
                 $this->summary['processed']++;
@@ -656,33 +604,6 @@ class ProductsImport implements ToCollection, WithChunkReading, WithEvents, With
             if ($ctx['has_sku'] && $code) {
                 $this->variantsIntendedByCode[$code] = true;
                 unset($this->pendingHeaderRows[$code]);
-            }
-
-            // El SKU de proveedor no puede repetirse.
-            $supplierSku = trim((string) ($mapped['variant']['sku_supplier'] ?? ''));
-            if ($supplierSku !== '') {
-                $supplierConflict = $service->findSkuSupplierConflict(
-                    $supplierSku,
-                    (string) $product->id,
-                    (string) $sku_daryza,
-                    $mapped['attributes'] ?? []
-                );
-
-                if ($supplierConflict) {
-                    $this->registerRowError(
-                        $excelRow,
-                        'El SKU de proveedor ya está en uso por otra variante.',
-                        [
-                            'codigo' => $product->code ?? $code,
-                            'sku_proveedor' => $supplierSku,
-                            'variante_conflicto_id' => $supplierConflict->id,
-                        ],
-                        [ProductImportRowMapper::HEADER_SKU_SUPPLIER],
-                        $row
-                    );
-
-                    continue;
-                }
             }
 
             // Crear variante si hay SKU Daryza y precio (con o sin atributos)
@@ -1287,32 +1208,6 @@ class ProductsImport implements ToCollection, WithChunkReading, WithEvents, With
                 );
 
                 continue;
-            }
-
-            $pendingSupplierSku = trim((string) ($pending['variant']['sku_supplier'] ?? ''));
-            if ($pendingSupplierSku !== '') {
-                $pendingSku = trim((string) ($pending['variant']['sku_daryza'] ?? ''));
-                $supplierConflict = $service->findSkuSupplierConflict(
-                    $pendingSupplierSku,
-                    (string) $product->id,
-                    $pendingSku
-                );
-
-                if ($supplierConflict) {
-                    $this->registerRowError(
-                        $pending['row'],
-                        'El SKU de proveedor ya está en uso por otra variante.',
-                        [
-                            'codigo' => $pending['product_code'],
-                            'sku_proveedor' => $pendingSupplierSku,
-                            'variante_conflicto_id' => $supplierConflict->id,
-                        ],
-                        [ProductImportRowMapper::HEADER_SKU_SUPPLIER],
-                        $pending['raw_row']
-                    );
-
-                    continue;
-                }
             }
 
             $singleVariantData = $this->runTransactionalWithRowError(

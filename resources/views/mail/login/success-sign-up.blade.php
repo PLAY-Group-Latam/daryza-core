@@ -20,7 +20,7 @@
 </ul>
 
 <div style="text-align: center; margin: 25px 0;">
-    <a href="{{ env('APP_URL_CLIENT').'/p' }}" style="display: inline-block; padding: 14px 30px; background-color: #000000; color: #ffffff !important; text-decoration: none; border-radius: 16px; font-weight: bold; font-size: 16px;"><span style="color: #ffffff;">Explorar Productos</span></a>
+    <a href="{{ rtrim(config('app.frontend_url'), '/').'/productos' }}" style="display: inline-block; padding: 14px 30px; background-color: #000000; color: #ffffff !important; text-decoration: none; border-radius: 16px; font-weight: bold; font-size: 16px;"><span style="color: #ffffff;">Explorar Productos</span></a>
 </div>
 
 <p class="content-text" style="font-size: 14px;">
@@ -29,7 +29,7 @@
 
 <p class="content-text" style="font-size: 13px; color: #666; line-height: 1.5;">
     Este es un correo automático de notificación. Si necesitas ayuda, puedes contactarnos al correo 
-    <strong>atencionalcliente@daryza.com</strong> o al <strong>{{ env('MAIL_CONTACT_PHONE') }}</strong>.
+    <strong>atencionalcliente@daryza.com</strong> o al <strong>{{ config('emails.contact_phone') }}</strong>.
 </p>
 
 <p class="content-text">

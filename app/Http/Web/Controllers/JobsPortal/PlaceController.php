@@ -11,6 +11,7 @@ use App\Models\JobsPortal\Area;
 use App\Models\JobsPortal\Place;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -64,7 +65,11 @@ class PlaceController extends Controller
 
     public function destroy(Place $place): RedirectResponse
     {
-        $this->service->delete($place);
+        try {
+            $this->service->delete($place);
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors());
+        }
 
         return redirect()->route('admin.jobs.places.index')->with('success', 'Sede eliminada correctamente.');
     }

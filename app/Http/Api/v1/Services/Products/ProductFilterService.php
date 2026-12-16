@@ -138,7 +138,11 @@ class ProductFilterService
 
         $term = $this->searchTerm($params);
         if ($term !== null) {
-            $query->where('name', 'ILIKE', '%' . $this->escapeLike($term) . '%');
+            $query->where(function (Builder $q) use ($term) {
+                foreach ($this->textLikes($term) as $text) {
+                    $q->orWhere('name', 'ILIKE', $text);
+                }
+            });
         }
 
         if ($this->bool($params, 'on_offer')) {
@@ -231,20 +235,25 @@ class ProductFilterService
                 'active' => $term !== null,
                 'apply'  => function (Builder $q) use ($term) {
                     $like = '%' . $this->escapeLike((string) $term) . '%';
-                    $q->where(function (Builder $sub) use ($like) {
-                        $sub->where('products.name', 'ILIKE', $like)
-                            // Cualquier variante activa (no solo la principal): SKU o SKU proveedor.
-                            ->orWhereHas(
-                                'variants',
-                                fn($v) => $v->where('is_active', true)->where(
-                                    fn($s) => $s->where('sku', 'ILIKE', $like)
-                                        ->orWhere('sku_supplier', 'ILIKE', $like)
-                                )
+                    $likes = $this->textLikes((string) $term);
+
+                    $q->where(function (Builder $sub) use ($like, $likes) {
+                        // Cualquier variante activa (no solo la principal): SKU o SKU proveedor.
+                        $sub->whereHas(
+                            'variants',
+                            fn($v) => $v->where('is_active', true)->where(
+                                fn($s) => $s->where('sku', 'ILIKE', $like)
+                                    ->orWhere('sku_supplier', 'ILIKE', $like)
                             )
-                            ->orWhereHas('brand', fn($b) => $b->where('name', 'ILIKE', $like))
-                            ->orWhereHas('categories', fn($c) => $c->where('name', 'ILIKE', $like))
-                            ->orWhereHas('businessLines', fn($b) => $b->where('name', 'ILIKE', $like))
-                            ->orWhereHas('dynamicCategories', fn($d) => $d->where('name', 'ILIKE', $like));
+                        );
+
+                        foreach ($likes as $text) {
+                            $sub->orWhere('products.name', 'ILIKE', $text)
+                                ->orWhereHas('brand', fn($b) => $b->where('name', 'ILIKE', $text))
+                                ->orWhereHas('categories', fn($c) => $c->where('name', 'ILIKE', $text))
+                                ->orWhereHas('businessLines', fn($b) => $b->where('name', 'ILIKE', $text))
+                                ->orWhereHas('dynamicCategories', fn($d) => $d->where('name', 'ILIKE', $text));
+                        }
                     });
                 },
             ],
@@ -477,6 +486,24 @@ private function getNormalizedBrands()
     {
         $term = trim((string) ($params['q'] ?? ''));
         return mb_strlen($term) >= 2 ? $term : null;
+    }
+
+    /**
+     * Patrones para buscar por nombre: el texto tal cual y, si tiene signos,
+     * también sin ellos ("papel, toalla" encuentra "papel toalla").
+     *
+     * @return array<int, string>
+     */
+    private function textLikes(string $term): array
+    {
+        $likes = ['%' . $this->escapeLike($term) . '%'];
+        $clean = trim((string) preg_replace('/[^\p{L}\p{N}\s]/u', '', $term));
+
+        if ($clean !== $term && mb_strlen($clean) >= 2) {
+            $likes[] = '%' . $clean . '%';
+        }
+
+        return $likes;
     }
 
     private function escapeLike(string $value): string

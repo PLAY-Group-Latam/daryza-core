@@ -28,6 +28,13 @@ class PromotionPayloadValidator
                 );
             }
 
+            if ($isOnPromo && $promoPrice !== null && $promoPrice <= 0) {
+                $validator->errors()->add(
+                    "variants.$variantIndex.promo_price",
+                    'El precio promocional debe ser mayor a 0.'
+                );
+            }
+
             if ($promoPrice !== null && $price !== null && $promoPrice > $price) {
                 $validator->errors()->add(
                     "variants.$variantIndex.promo_price",
