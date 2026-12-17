@@ -178,7 +178,7 @@ function SlideCard({
                                 accept="image/*"
                                 placeholder="Subir imagen"
                                 type="image"
-                                previewClassName="w-full aspect-[1660/550] rounded-xl object-cover border border-dashed border-slate-200"
+                                previewClassName="w-full aspect-[1680/550] rounded-xl object-cover border border-dashed border-slate-200"
                             />
                         </div>
                         <div className="space-y-1.5">
@@ -239,7 +239,7 @@ function SlideCard({
                                     accept="image/*"
                                     placeholder="Subir imagen"
                                     type="image"
-                                    previewClassName="w-full aspect-[1660/550] rounded-xl object-cover border border-dashed border-slate-200"
+                                    previewClassName="w-full aspect-[1680/550] rounded-xl object-cover border border-dashed border-slate-200"
                                 />
                             </div>
                             <div className="space-y-1.5">

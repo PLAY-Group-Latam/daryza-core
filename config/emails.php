@@ -48,17 +48,17 @@ return [
             'stock_bajo' => [
                 'label' => 'Stock Bajo',
                 'fallback_env' => 'MAIL_LOW_STOCK',
-                'fallback_email' => env('MAIL_LOW_STOCK', env('MAIL_INVENTORY_ALERTS', 'info@tiendarubbermaidperu.com')),
+                'fallback_email' => env('MAIL_LOW_STOCK', env('MAIL_INVENTORY_ALERTS')),
             ],
             'stock_agotado' => [
                 'label' => 'Stock Agotado',
                 'fallback_env' => 'MAIL_OUT_OF_STOCK',
-                'fallback_email' => env('MAIL_OUT_OF_STOCK', env('MAIL_INVENTORY_ALERTS', 'info@tiendarubbermaidperu.com')),
+                'fallback_email' => env('MAIL_OUT_OF_STOCK', env('MAIL_INVENTORY_ALERTS')),
             ],
             'checkout_admin' => [
                 'label' => 'Administración de Órdenes',
                 'fallback_env' => 'MAIL_CHECKOUT_ADMIN',
-                'fallback_email' => env('MAIL_CHECKOUT_ADMIN', 'info@tiendarubbermaidperu.com'),
+                'fallback_email' => env('MAIL_CHECKOUT_ADMIN'),
             ],
         ],
     ],
@@ -74,9 +74,9 @@ return [
 
     'claim_admin_email' => env('MAIL_CLAIMS'),
 
-    'admin_email_inventory' => env('MAIL_LOW_STOCK', env('MAIL_INVENTORY_ALERTS', 'info@tiendarubbermaidperu.com')),
+    'admin_email_inventory' => env('MAIL_LOW_STOCK', env('MAIL_INVENTORY_ALERTS')),
 
-    'admin_email_orders' => env('MAIL_CHECKOUT_ADMIN', 'info@tiendarubbermaidperu.com'),
+    'admin_email_orders' => env('MAIL_CHECKOUT_ADMIN'),
 
     'landing_leads' => [
         'admin_email' => env('MAIL_LANDING_LEADS_ADMIN'),
@@ -110,7 +110,7 @@ return [
     | Configuración de Órdenes (Transferencias y Contacto)
     |--------------------------------------------------------------------------
     */
-    'orders_contact_email' => env('ORDERS_CONTACT_EMAIL', 'info@tiendarubbermaidperu.com'),
+    'orders_contact_email' => env('ORDERS_CONTACT_EMAIL'),
     'orders_contact_phone' => env('ORDERS_CONTACT_PHONE', '974 608 215'),
 
 ];

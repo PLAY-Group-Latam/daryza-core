@@ -21,7 +21,6 @@ import {
     Trash2,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { toast } from 'sonner';
 
 // ── Utils ───────────────────────────────────────────────────────────────────
 function formatTime(time: string): string {
@@ -279,9 +278,6 @@ export default function ContactInfoEditor({ section }: Props) {
             {
                 forceFormData: true,
                 preserveScroll: true,
-                onSuccess: () =>
-                    toast.success('¡Información de contacto actualizada!'),
-                onError: () => toast.error('Error al guardar'),
             },
         );
     };

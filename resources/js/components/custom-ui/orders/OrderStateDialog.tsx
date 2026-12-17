@@ -171,14 +171,10 @@ export default function OrderStateDialog({
                     onError: (formErrors) => {
                         const typedErrors = formErrors as Record<string, string>;
                         setErrors(typedErrors);
-                        toast.error(
-                            typedErrors.action ?? 'No se pudo actualizar el estado.',
-                        );
                     },
                     onSuccess: () => {
                         setNote('');
                         setOpen(false);
-                        toast.success('Estado actualizado correctamente.');
                         onSuccessCallback?.();
                         router.reload();
                     },

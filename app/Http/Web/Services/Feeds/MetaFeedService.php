@@ -344,6 +344,6 @@ class MetaFeedService
 
     private function siteUrl(): string
     {
-        return rtrim(env('APP_URL_CLIENT', config('app.url')), '/');
+        return rtrim(config('app.frontend_url'), '/');
     }
 }

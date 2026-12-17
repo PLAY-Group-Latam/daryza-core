@@ -58,7 +58,10 @@ class ProductController extends Controller
           $q->where('name', 'ilike', $term)
             ->orWhere('code', 'ilike', $term)
             ->orWhereHas('variants', function ($variantQuery) use ($term) {
-              $variantQuery->where('sku', 'ilike', $term);
+              $variantQuery->where(function ($skuQuery) use ($term) {
+                $skuQuery->where('sku', 'ilike', $term)
+                  ->orWhere('sku_supplier', 'ilike', $term);
+              });
             });
         });
       })

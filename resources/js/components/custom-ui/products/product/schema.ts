@@ -126,8 +126,6 @@ export const ProductSchema = z
                 });
             }
         }
-        const supplierSkuMap = new Map<string, number>();
-        
        data.variants.forEach((variant, index) => {
             // --- Tu validación existente ---
             if (!variant.is_active && variant.is_main) {
@@ -137,24 +135,7 @@ export const ProductSchema = z
                     message: 'Una variante inactiva no puede ser principal.',
                 });
             }
-
-            // --- NUEVA VALIDACIÓN: SKU Proveedor repetido en el form ---
-            const rawSupplierSku = variant.sku_supplier?.trim();
-
-            if (rawSupplierSku) {
-                const normalizedSku = rawSupplierSku.toLowerCase();
-
-                if (supplierSkuMap.has(normalizedSku)) {
-                    // Marcamos el error en la variante duplicada actual
-                    ctx.addIssue({
-                        code: z.ZodIssueCode.custom,
-                        path: ['variants', index, 'sku_supplier'],
-                        message: 'El SKU Proveedor no se puede repetir en otra variante.',
-                    });
-                } else {
-                    supplierSkuMap.set(normalizedSku, index);
-                }
-            }
+            // SKU Daryza y SKU Proveedor pueden repetirse (regla de negocio).
         });
         const hasAnyActiveVariant = data.variants.some((v) => v.is_active);
 

@@ -18,8 +18,8 @@
     <p style="margin: 5px 0;"><strong>DIRECCIÓN:</strong> {{ $complaintsBook->data['address'] ?? 'N/A' }}</p>
     <p style="margin: 5px 0;"><strong>DISTRITO:</strong> {{ $complaintsBook->data['district'] ?? 'N/A' }}</p>
     <p style="margin: 5px 0;"><strong>TELÉFONO:</strong> {{ $complaintsBook->phone }}</p>
-    <p style="margin: 5px 0;"><strong>PRODUCTO O SERVICIO:</strong> {{ strtoupper($complaintsBook->data['type_of_service_id'] ?? 'N/A') }}</p>
-    <p style="margin: 5px 0;"><strong>NOMBRE DEL PRODUCTO O SERVICIO:</strong> {{ $complaintsBook->data['well_hired_id'] ?? 'N/A' }}</p>
+    <p style="margin: 5px 0;"><strong>PRODUCTO O SERVICIO:</strong> {{ strtoupper($complaintsBook->data['well_hired_id'] ?? 'N/A') }}</p>
+    <p style="margin: 5px 0;"><strong>NOMBRE DEL PRODUCTO O SERVICIO:</strong> {{ $complaintsBook->data['type_of_service_id'] ?? 'N/A' }}</p>
     <p style="margin: 5px 0;"><strong>QUEJA/RECLAMO:</strong> {{ strtoupper($complaintsBook->data['type_of_claim_id'] ?? 'N/A') }}</p>
     
     <p style="margin: 10px 0 5px 0;"><strong>DETALLE DEL RECLAMO:</strong></p>

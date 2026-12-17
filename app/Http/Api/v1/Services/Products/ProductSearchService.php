@@ -74,12 +74,15 @@ class ProductSearchService
         // 1. SKU EXACTO / SKU PROVEEDOR (Validando que el producto padre esté activo)
         // =========================================================
 
+        // Escapamos % y _ para que un SKU como "AB_1" no actúe como comodín.
+        $skuTerm = addcslashes($q, '\\%_');
+
         $matchingVariants = ProductVariant::query()
             ->where('is_active', true)
             ->where(
                 fn($query) =>
-                $query->where('sku', 'ILIKE', $q)
-                    ->orWhere('sku_supplier', 'ILIKE', $q)
+                $query->where('sku', 'ILIKE', $skuTerm)
+                    ->orWhere('sku_supplier', 'ILIKE', $skuTerm)
             )
             ->whereHas('product', function ($query) {
                 $query->where('is_active', true);
@@ -89,6 +92,10 @@ class ProductSearchService
                 'mainImage',
                 'selections.attributeValue.attribute',
             ])
+            // Ambos SKU pueden repetirse: primero el SKU Daryza y luego un orden estable.
+            ->orderByRaw('CASE WHEN sku ILIKE ? THEN 0 ELSE 1 END', [$skuTerm])
+            ->orderBy('created_at')
+            ->orderBy('id')
             ->get();
 
         if ($matchingVariants->isNotEmpty()) {

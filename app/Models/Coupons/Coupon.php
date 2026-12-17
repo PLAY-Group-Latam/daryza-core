@@ -11,10 +11,26 @@ use App\Models\Products\ProductPack;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Support\ShopDate;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Coupon extends Model
 {
+    /**
+     * Vigencia en hora de Perú: "desde" = inicio del día, "hasta" = fin del día.
+     * Ver App\Support\ShopDate.
+     */
+    protected function validFrom(): Attribute
+    {
+        return Attribute::make(set: fn ($value) => ShopDate::start($value));
+    }
+
+    protected function validUntil(): Attribute
+    {
+        return Attribute::make(set: fn ($value) => ShopDate::end($value));
+    }
+
     use HasFactory, HasUlids, SoftDeletes;
 
     protected $keyType = 'string';

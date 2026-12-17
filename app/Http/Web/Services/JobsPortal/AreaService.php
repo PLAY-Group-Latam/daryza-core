@@ -5,6 +5,7 @@ namespace App\Http\Web\Services\JobsPortal;
 use App\Http\Web\DTO\JobsPortal\AreaData;
 use App\Models\JobsPortal\Area;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Validation\ValidationException;
 
 class AreaService
 {
@@ -32,6 +33,13 @@ class AreaService
 
     public function delete(Area $area): void
     {
+        // Las ofertas (y sus postulaciones) se borrarían en cascada: no se permite.
+        if ($area->jobs()->exists()) {
+            throw ValidationException::withMessages([
+                'area' => 'No se puede eliminar esta área porque tiene ofertas de empleo asociadas. Reasígnalas o elimínalas primero.',
+            ]);
+        }
+
         $area->delete();
     }
 }

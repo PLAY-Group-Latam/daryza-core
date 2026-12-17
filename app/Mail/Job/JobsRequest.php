@@ -22,7 +22,7 @@ class JobsRequest extends Mailable {
     {
         return new Envelope(
             from: new Address(config('mail.from.address'), config('mail.from.name')),
-            subject: 'Recibimos tu postulación',
+            subject: 'Nueva postulación: ' . ($this->JobsRequest->job['title'] ?? 'oferta de empleo'),
 
         );
     }

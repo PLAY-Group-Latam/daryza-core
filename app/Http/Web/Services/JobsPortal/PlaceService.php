@@ -5,6 +5,7 @@ namespace App\Http\Web\Services\JobsPortal;
 use App\Http\Web\DTO\JobsPortal\PlaceData;
 use App\Models\JobsPortal\Place;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Validation\ValidationException;
 
 class PlaceService
 {
@@ -36,6 +37,13 @@ class PlaceService
 
     public function delete(Place $place): void
     {
+        // Las ofertas (y sus postulaciones) se borrarían en cascada: no se permite.
+        if ($place->jobs()->exists()) {
+            throw ValidationException::withMessages([
+                'place' => 'No se puede eliminar esta sede porque tiene ofertas de empleo asociadas. Reasígnalas o elimínalas primero.',
+            ]);
+        }
+
         $place->delete();
     }
 }

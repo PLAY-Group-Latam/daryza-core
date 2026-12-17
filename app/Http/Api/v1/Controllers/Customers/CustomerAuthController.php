@@ -11,6 +11,7 @@ use App\Http\Api\v1\Services\CustomerService;
 use App\Http\Api\v1\Services\Notifications\NotificationService;
 use App\Jobs\SendEmailJob;
 use App\Mail\Login\SuccessLogin;
+use App\Mail\Login\SuccessSignUp;
 use App\Mail\ResetPassword\RecoveryPassword;
 use App\Mail\ResetPassword\SuccessReset;
 use Illuminate\Http\Request;
@@ -34,6 +35,7 @@ class CustomerAuthController extends Controller
 
     $token = JWTAuth::fromUser($customer);
 
+    $this->dispatchSuccessSignUpEmail($customer);
 
     return $this->successWithCookie(
       'Cliente registrado correctamente',
@@ -113,7 +115,14 @@ class CustomerAuthController extends Controller
 
     $token = JWTAuth::fromUser($customer);
     $this->syncVisitorNotifications($customer->id, $request);
-    $this->dispatchSuccessLoginEmail($customer);
+
+    // Si la cuenta se acaba de crear con Google es su primer ingreso: correo de
+    // bienvenida, no el de "bienvenido de vuelta".
+    if ($customer->wasRecentlyCreated) {
+      $this->dispatchSuccessSignUpEmail($customer);
+    } else {
+      $this->dispatchSuccessLoginEmail($customer);
+    }
 
     return $this->successWithCookie(
       'Login con Google exitoso',
@@ -255,6 +264,18 @@ public function refresh()
     return $this->success(
       'Usuario autenticado correctamente',
       ['user' => $user]
+    );
+  }
+
+  private function dispatchSuccessSignUpEmail($customer): void
+  {
+    if (!$customer || empty($customer->email)) {
+      return;
+    }
+
+    SendEmailJob::dispatch(
+      new SuccessSignUp($customer->full_name ?? 'Usuario'),
+      $customer->email
     );
   }
 

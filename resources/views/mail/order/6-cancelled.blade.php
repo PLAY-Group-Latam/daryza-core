@@ -17,7 +17,7 @@
 
     <p class="content-text">
         Si lo deseas, puedes realizar una nueva compra en cualquier momento. A continuación, te compartimos nuestras 
-   <a style="color:#2563eb; font-weight:bold; text-decoration:none;" href="{{ env('APP_URL_CLIENT') }}/productos?on_offer=true&price_max=1000">
+   <a style="color:#2563eb; font-weight:bold; text-decoration:none;" href="{{ rtrim(config('app.frontend_url'), '/') }}/productos?on_offer=true&price_max=1000">
     promociones
 </a>
         vigentes para que puedas aprovecharlas.

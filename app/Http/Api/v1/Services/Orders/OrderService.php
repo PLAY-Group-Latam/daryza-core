@@ -753,6 +753,9 @@ class OrderService
         return Order::query()
             ->whereIn('payment_method_type', ['bank_transfer', 'niubiz'])
             ->where('state', 'pending_payment')
+            // Solo pedidos abandonados: si el cliente ya subió un voucher, el
+            // pedido espera la revisión del admin y no se cancela automáticamente.
+            ->whereDoesntHave('payments', fn ($q) => $q->whereNotNull('voucher_url'))
             ->where(function ($query) use ($cutoff) {
                 $query->where(function ($sub) use ($cutoff) {
                     $sub->whereNotNull('placed_at')
@@ -786,8 +789,9 @@ class OrderService
                 && $order->state === 'pending_payment';
             $referenceDate = $order->placed_at ?? $order->created_at;
             $isExpired = $referenceDate && $referenceDate->lte($cutoff);
+            $hasVoucher = $order->payments->contains(fn ($payment) => ! empty($payment->voucher_url));
 
-            if (! $isStillPendingPayment || ! $isExpired) {
+            if (! $isStillPendingPayment || ! $isExpired || $hasVoucher) {
                 return false;
             }
 
@@ -1026,8 +1030,9 @@ class OrderService
 
             $name = $variant->product?->name ?? $savedName;
 
-            // CASO 2: Inactivo (tanto variante como producto padre)
-            if (! $variant->is_active || ($variant->product && ! $variant->product->is_active)) {
+            // CASO 2: Inactivo o producto padre eliminado (soft delete → product es null).
+            // Mismo criterio que CartService::ensureAvailable.
+            if (! $variant->is_active || ! $variant->product || ! $variant->product->is_active) {
                 throw new \InvalidArgumentException("\"$name\" ya no está disponible.");
             }
         }

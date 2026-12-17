@@ -4,7 +4,6 @@ namespace App\Http\Web\Support\Products;
 
 use App\Models\Products\AttributesValue;
 use App\Models\Products\Product;
-use App\Models\Products\ProductVariant;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Validator;
 
@@ -13,8 +12,8 @@ class VariantPayloadValidator
     /**
      * Valida coherencia de variantes para create/update.
      *
-     * El SKU Daryza puede repetirse entre productos, por lo que NO se valida su
-     * unicidad. El SKU de proveedor SÍ es único.
+     * El SKU Daryza y el SKU de proveedor pueden repetirse, por lo que NO se
+     * valida su unicidad.
      *
      * @param  array<int, array<string, mixed>>  $variants
      * @param  array<int, string>  $selectedVariantAttributeIds
@@ -28,7 +27,6 @@ class VariantPayloadValidator
         $attributeValueAttributeMap = $this->buildAttributeValueAttributeMap($variants);
 
         $seenCombinations = [];
-        $seenSupplierSkus = [];
         foreach ($variants as $variantIndex => $variant) {
             $variantId = $variant['id'] ?? null;
             $attributes = collect($variant['attributes'] ?? []);
@@ -40,14 +38,7 @@ class VariantPayloadValidator
                 $variantIndex
             );
 
-           // Pasamos $seenSupplierSkus por referencia
-            $this->validateSkuSupplier(
-                $validator,
-                trim((string) ($variant['sku_supplier'] ?? '')),
-                $variantId,
-                $variantIndex,
-                $seenSupplierSkus
-            );
+            // SKU Daryza y SKU de proveedor pueden repetirse (regla de negocio).
             $this->validateDuplicatedAttributes($validator, $attributes, $variantIndex);
             $this->validateAttributeValueBelongsToAttribute(
                 $validator,
@@ -102,44 +93,6 @@ class VariantPayloadValidator
             $validator->errors()->add(
                 "variants.$variantIndex.id",
                 'La variante no pertenece al producto que estás editando.'
-            );
-        }
-    }
-
-    private function validateSkuSupplier(
-        Validator $validator,
-        string $supplierSku,
-        ?string $variantId,
-        int $variantIndex,
-        array &$seenSupplierSkus // 👈 Recibe el array acumulador
-    ): void {
-        if ($supplierSku === '') {
-            return;
-        }
-
-        $normalizedSku = mb_strtolower($supplierSku);
-
-        // 1. Validar duplicados dentro del mismo payload enviado en el formulario
-        if (isset($seenSupplierSkus[$normalizedSku])) {
-            $validator->errors()->add(
-                "variants.$variantIndex.sku_supplier",
-                'El SKU de proveedor se repite en otra variante del mismo producto.'
-            );
-            return;
-        }
-
-        $seenSupplierSkus[$normalizedSku] = $variantIndex;
-
-        // 2. Validar contra los registros de la Base de Datos
-        $inUse = ProductVariant::withTrashed()
-            ->where('sku_supplier', $supplierSku)
-            ->when($variantId, fn($q) => $q->where('id', '!=', $variantId))
-            ->exists();
-
-        if ($inUse) {
-            $validator->errors()->add(
-                "variants.$variantIndex.sku_supplier",
-                'El SKU de proveedor ya está en uso por otra variante en el sistema.'
             );
         }
     }

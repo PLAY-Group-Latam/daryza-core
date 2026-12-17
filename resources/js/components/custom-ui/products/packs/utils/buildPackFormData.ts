@@ -1,4 +1,5 @@
 import { Media } from '@/types/products/media';
+import { format } from 'date-fns';
 
 type PackMediaItem = File | Media;
 
@@ -42,8 +43,9 @@ export function buildPackFormData(
     if (data.promo_price !== null && data.promo_price !== undefined) {
         fd.append('promo_price', String(data.promo_price));
     }
-    if (data.promo_start_at) fd.append('promo_start_at', data.promo_start_at.toISOString());
-    if (data.promo_end_at) fd.append('promo_end_at', data.promo_end_at.toISOString());
+    // Solo la fecha elegida: el backend la toma en hora de Perú (inicio/fin del día).
+    if (data.promo_start_at) fd.append('promo_start_at', format(data.promo_start_at, 'yyyy-MM-dd'));
+    if (data.promo_end_at) fd.append('promo_end_at', format(data.promo_end_at, 'yyyy-MM-dd'));
 
     data.items.forEach((item, i) => {
         fd.append(`items[${i}][variant_id]`, String(item.variant_id));

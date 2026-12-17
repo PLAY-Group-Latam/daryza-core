@@ -89,32 +89,33 @@ class PaymentController extends Controller
         if ($transactionToken === '' || $purchaseNumber === '') {
             return $this->error('transactionToken/transaction_token y purchaseNumber/purchase_number son requeridos.', null, 422);
         }
-        $order = $this->findNiubizOrderOrFail($customerId, $purchaseNumber);
-        $this->assertOrderCanConfirmNiubiz($order);
-        $purchaseNumberForNiubiz = (string) ($order->niubiz_purchase_number ?? '');
-        if ($purchaseNumberForNiubiz === '') {
-            $purchaseNumberForNiubiz = preg_replace('/\D/', '', $order->code);
-            $order->update(['niubiz_purchase_number' => $purchaseNumberForNiubiz]);
-        }
-        if ($purchaseNumberForNiubiz === '' || strlen($purchaseNumberForNiubiz) > 12) {
-            return $this->error('El purchaseNumber para Niubiz debe ser numérico y máximo 12 dígitos.', null, 422);
-        }
-
-        if (in_array($order->state, self::PAID_STATES, true)) {
-            return $this->success('La orden ya tiene pago aprobado.', [
-                'is_approved' => true,
-                'authorization_code' => null,
-                'transaction_id' => null,
-                'brand' => null,
-                'masked_card' => null,
-                'response_code' => null,
-                'response_message' => 'Pago ya confirmado previamente.',
-                'order' => $order->load(['payments', 'statusHistory']),
-                'raw' => null,
-            ]);
-        }
 
         try {
+            $order = $this->findNiubizOrderOrFail($customerId, $purchaseNumber);
+            $this->assertOrderCanConfirmNiubiz($order);
+            $purchaseNumberForNiubiz = (string) ($order->niubiz_purchase_number ?? '');
+            if ($purchaseNumberForNiubiz === '') {
+                $purchaseNumberForNiubiz = preg_replace('/\D/', '', $order->code);
+                $order->update(['niubiz_purchase_number' => $purchaseNumberForNiubiz]);
+            }
+            if ($purchaseNumberForNiubiz === '' || strlen($purchaseNumberForNiubiz) > 12) {
+                return $this->error('El purchaseNumber para Niubiz debe ser numérico y máximo 12 dígitos.', null, 422);
+            }
+
+            if (in_array($order->state, self::PAID_STATES, true)) {
+                return $this->success('La orden ya tiene pago aprobado.', [
+                    'is_approved' => true,
+                    'authorization_code' => null,
+                    'transaction_id' => null,
+                    'brand' => null,
+                    'masked_card' => null,
+                    'response_code' => null,
+                    'response_message' => 'Pago ya confirmado previamente.',
+                    'order' => $order->load(['payments', 'statusHistory']),
+                    'raw' => null,
+                ]);
+            }
+
             Log::info('niubiz.authorization_start', [
                 'order_id' => $order->id,
                 'purchase_number' => $purchaseNumberForNiubiz,
@@ -250,6 +251,18 @@ class PaymentController extends Controller
                         'gateway_payload' => $confirmation['raw'],
                     ]);
                 }
+            }
+
+            if ($previousState !== $order->state) {
+                $order->statusHistory()->create([
+                    'from_status' => $previousState,
+                    'to_status' => $order->state,
+                    'changed_by_type' => 'system',
+                    'changed_by_id' => null,
+                    'note' => $confirmation['is_approved']
+                        ? 'Pago con tarjeta aprobado por Niubiz'
+                        : 'Pago con tarjeta rechazado por Niubiz',
+                ]);
             }
 
             $this->orderNotificationService->sendStateChanged($order, $previousState, $order->state);
