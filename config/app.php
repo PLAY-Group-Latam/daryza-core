@@ -67,8 +67,8 @@ return [
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
 
     'orders_notifications' => [
-        'contact_email' => env('ORDERS_CONTACT_EMAIL'),
-        'contact_phone' => env('ORDERS_CONTACT_PHONE'),
+        'contact_email' => env('ORDERS_CONTACT_EMAIL', 'webmaster@daryza.com'),
+        'contact_phone' => env('ORDERS_CONTACT_PHONE', '+51 993 711 140'),
         'survey_link' => env('ORDERS_SURVEY_LINK'),
     ],
 

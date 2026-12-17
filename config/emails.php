@@ -90,7 +90,7 @@ return [
         'linkedin' => env('MAIL_SOCIAL_LINKEDIN'),
     ],
 
-    'contact_phone' => env('MAIL_CONTACT_PHONE', '+51 1 234 5678'),
+    'contact_phone' => env('MAIL_CONTACT_PHONE', '+51 993 711 140'),
 
     'assets' => [
         'logo' => env('MAIL_ASSET_LOGO', 'https://storage.googleapis.com/daryza_dev/assets-mails/logo_daryza.png'),
@@ -110,7 +110,7 @@ return [
     | Configuración de Órdenes (Transferencias y Contacto)
     |--------------------------------------------------------------------------
     */
-    'orders_contact_email' => env('ORDERS_CONTACT_EMAIL'),
-    'orders_contact_phone' => env('ORDERS_CONTACT_PHONE', '974 608 215'),
+    'orders_contact_email' => env('ORDERS_CONTACT_EMAIL', 'webmaster@daryza.com'),
+    'orders_contact_phone' => env('ORDERS_CONTACT_PHONE', '+51 993 711 140'),
 
 ];
