@@ -48,7 +48,7 @@ class DatabaseSeeder extends Seeder
             SeoPageSeeder::class,
             // OrderDemoSeeder::class,
             // DashboardDemoSeeder::class,
-            WpPostsSeeder::class, // <-- NUEVO: importa blogs + SEO desde WordPress
+            // WpPostsSeeder::class, 
             DistributorSeeder::class
         ]);
 
