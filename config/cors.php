@@ -21,7 +21,7 @@ return [
 
    'allowed_origins' => [
         'http://localhost:3000', 
-        'https://dev-daryza.playgrouplatam.com',
+        'https://daryza.com',
         'https://dev.daryza.com',
         'https://3mb899v9-3000.brs.devtunnels.ms', // <-- ¡Agrega esta línea aquí!
     ],
