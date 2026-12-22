@@ -26,7 +26,7 @@
 
     <p style="font-size: 15px; margin-bottom: 20px;">
         Si tienes alguna duda o necesitas ayuda, puedes contactarnos a 
-        <a href="mailto:atencionalcliente@daryza.com" style="color: #007bff; text-decoration: underline;">atencionalcliente@daryza.com</a> o al <strong>{{ config('emails.contact_phone') }}</strong>.
+        <a href="mailto:{{ config('emails.contact_email') }}" style="color: #007bff; text-decoration: underline;">{{ config('emails.contact_email') }}</a> o al <strong>{{ config('emails.contact_phone') }}</strong>.
     </p>
 
     <p style="font-size: 15px; margin-top: 30px;">

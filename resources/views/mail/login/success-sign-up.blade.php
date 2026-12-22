@@ -29,7 +29,7 @@
 
 <p class="content-text" style="font-size: 13px; color: #666; line-height: 1.5;">
     Este es un correo automático de notificación. Si necesitas ayuda, puedes contactarnos al correo 
-    <strong>atencionalcliente@daryza.com</strong> o al <strong>{{ config('emails.contact_phone') }}</strong>.
+    <strong>{{ config('emails.contact_email') }}</strong> o al <strong>{{ config('emails.contact_phone') }}</strong>.
 </p>
 
 <p class="content-text">

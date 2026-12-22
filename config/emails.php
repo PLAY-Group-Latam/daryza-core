@@ -92,6 +92,9 @@ return [
 
     'contact_phone' => env('MAIL_CONTACT_PHONE', '+51 993 711 140'),
 
+    // Correo de atención al cliente que se muestra en los correos (bienvenida, recuperar contraseña).
+    'contact_email' => env('MAIL_CONTACT_EMAIL', 'atencionalcliente@daryza.com'),
+
     'assets' => [
         'logo' => env('MAIL_ASSET_LOGO', 'https://storage.googleapis.com/daryza_dev/assets-mails/logo_daryza.png'),
         'website_icon' => env('MAIL_ASSET_ICON_WEBSITE', 'https://img.icons8.com/material-rounded/48/ffffff/globe--v1.png'),
