@@ -43,7 +43,7 @@ x-app: &app
     CACHE_STORE: redis
     SESSION_DRIVER: redis
     # REQ-02 IAM-06: sesión de 30 min de inactividad, cookie solo por HTTPS, sin compartir con la web
-    SESSION_LIFETIME: '480'
+    SESSION_LIFETIME: '120'
     SESSION_SECURE_COOKIE: 'true'
     SESSION_HTTP_ONLY: 'true'
     SESSION_SAME_SITE: lax
