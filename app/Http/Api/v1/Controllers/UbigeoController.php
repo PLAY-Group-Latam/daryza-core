@@ -60,14 +60,31 @@ class UbigeoController extends Controller
     return $this->success('Departamentos con cobertura de delivery cargados', $departments);
   }
 
-public function checkoutProvinces(string $departmentId)
-{
-    $provinces = Province::select('id', 'name')
-        ->where('ubigeo_id', '3927')
+  public function checkoutProvinces(string $departmentId)
+  {
+    $department = Department::query()->findOrFail($departmentId);
+    $zoneIds = $this->zoneIdsByType();
+
+    // Solo las provincias configuradas (ellas mismas o alguno de sus distritos).
+    $provinces = $department->provinces()
+      ->select('id', 'name')
+      ->where(function ($query) use ($zoneIds) {
+        $query->whereIn('id', $zoneIds['province'])
+          ->orWhereHas('districts', fn($districtQuery) => $districtQuery->whereIn('id', $zoneIds['district']));
+      })
+      ->orderBy('name')
+      ->get();
+
+    // El costo del departamento abre todas sus provincias solo si no hay nada más específico.
+    if ($provinces->isEmpty() && in_array($department->id, $zoneIds['department'], true)) {
+      $provinces = $department->provinces()
+        ->select('id', 'name')
+        ->orderBy('name')
         ->get();
+    }
 
     return $this->success('Provincias con cobertura de delivery cargadas', $provinces);
-}
+  }
 
   public function checkoutDistricts(string $provinceId)
   {
